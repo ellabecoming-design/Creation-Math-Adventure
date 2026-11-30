@@ -1,0 +1,44 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Wonderful World of Numbers</title><style>*{box-sizing:border-box}body{margin:0;background:linear-gradient(120deg,#0b2048b0,#1372a955),url(day2/assets/day_02.webp) center/cover fixed;color:white;font:700 24px Arial;text-align:center;min-height:100dvh}section{min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:3vh 4vw;gap:12px}select{font:inherit;padding:10px;border-radius:12px;margin:8px}section[hidden]{display:none}h1{font-size:clamp(32px,5vw,76px);line-height:1.05;margin:0;text-shadow:0 5px 0 #153d69,0 8px 24px #092746}h2{margin:0;color:#ffe49a;font-size:24px;letter-spacing:3px}button,a{font:inherit;border:0;border-radius:24px;padding:12px 24px;background:#fff;color:#174773;cursor:pointer;text-decoration:none;box-shadow:0 5px 0 #9cc6e0}#start{background:#ffda62;box-shadow:0 6px 0 #d39b24;color:#173b64}#cast{display:flex;align-items:flex-end;justify-content:center;gap:2vw;height:36vh}#cast img{height:calc(var(--h)*1vh);max-width:19vw;object-fit:contain;filter:drop-shadow(0 8px 6px #123a6a66)}main{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;max-width:1100px}main a,article{width:clamp(125px,20vw,205px);background:#fff;color:#174773;border-radius:20px;padding:12px;font-size:20px}main img{height:90px;width:100%;object-fit:contain}article{opacity:.65}small{display:block;font-size:16px;margin-top:5px}nav{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}#reset{background:#ffe7df}#status{min-height:24px;font-size:18px}button:disabled{opacity:.48;cursor:default}.badgeCard,.worldItem{padding:8px;width:clamp(85px,12vw,150px);background:#ffffffd9;border-radius:18px}.badgeCard img,.worldItem img{width:100%;height:clamp(70px,15vh,115px);object-fit:contain}.badgeCard{min-width:110px;color:#174773}.badgeCard small{font-size:clamp(13px,2.4vh,18px);line-height:1.15}.badgeCard .badgeInfo{display:flex;align-items:center;flex-direction:column;gap:4px;box-shadow:none}.badgeCard strong{font-size:clamp(13px,2.4vh,18px);line-height:1.15}#collectionScreen #demo{font-size:clamp(16px,3.5vh,28px)}.worldItem{background:#ffffff44;box-shadow:none}#demo{font-size:clamp(28px,5vw,65px);min-height:1.3em;text-shadow:0 2px 5px #123}#worldItems{gap:8px}
+html,body{width:100%;height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+body>section{box-sizing:border-box;width:100%;height:100dvh;min-height:0;overflow:hidden;padding:clamp(8px,2vh,20px) 4vw;gap:clamp(4px,1.6vh,15px)}
+body>section[hidden]{display:none}
+body>section h1{margin:0;font-size:clamp(25px,7vh,64px);line-height:1.03}
+body>section h2{margin:0;font-size:clamp(13px,3vh,24px)}
+#cover #cast{height:clamp(50px,34vh,320px);flex:0 1 auto;min-height:0}
+#cover #cast img{max-height:100%;max-width:16vw}
+body>section button,body>section a{padding:clamp(5px,1.55vh,14px) clamp(8px,2vw,24px);font-size:clamp(12px,2.75vh,24px)}
+#map,#badges{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(4px,1.75vh,14px);width:min(90vw,860px);align-content:center}
+#map a,#badges button{width:100%;min-width:0;font-size:clamp(11px,2.5vh,21px)}
+#map img,#badges img{height:clamp(38px,13vh,105px)}
+#map small,#badges strong{font-size:clamp(10px,2.3vh,17px)}
+#demo{margin:0;min-height:1.2em}
+body>section nav{gap:clamp(5px,1.4vw,14px)}
+@media(orientation:landscape) and (max-height:480px){
+  body>section button,body>section a{box-shadow:0 3px 0 #9cc6e0}
+  #cover #cast{height:35vh}
+  #map img,#badges img{height:12vh}
+}
+#settingsScreen{font-size:clamp(14px,2.9vh,24px)}
+#settingsScreen select{margin:0 0 0 .5em;padding:.35em}
+#settingsStatus:empty{display:none}
+</style><section id="cover"><h2>CREATION JOURNEY</h2><h1>Wonderful World<br>of Numbers</h1><div id="cast"></div><button id="start">Start Adventure ▶</button><button id="free">Choose a Day</button><nav><button id="collection">My Collection</button><button id="settings">⚙ Settings</button></nav></section><section id="settingsScreen" hidden><h1>Settings</h1><label>Language / 언어 / Wika <select id="lang"><option value="en">English</option><option value="ko">한국어</option><option value="fil">Filipino</option></select></label><label>Difficulty <select id="difficulty"><option value="easy">Easy</option><option value="normal">Normal</option><option value="hard">Challenge</option></select></label><div id="audioSettings"></div><button id="resetTitle">Reset all progress</button><div id="settingsStatus"></div><button onclick="homeScreen()">Title screen</button></section><section id="mapScreen" hidden><h1>Creation Journey</h1><main id="map"></main><nav><button id="back">Title screen</button><button id="reset">Reset all progress</button></nav><div id="status" role="status"></div></section><section id="collectionScreen" hidden><h1>My Math Collection</h1><main id="badges"></main><div id="demo"></div><button onclick="homeScreen()">Title screen</button></section><link rel="stylesheet" href="game-controls.css"><script src="game-controls.js"></script><script src="game-audio.js"></script><script src="localize.js"></script><script src="journey.js"></script><script src="speech.js"></script><script>const names=['Light and Darkness','Sky and Water','Land and Plants','Sun, Moon and Stars','Fish and Birds','Animals and People','God Rested'];const $=id=>document.getElementById(id);for(let i=1;i<=7;i++){let e=document.createElement('img');e.src=`characters/0${i}.png`;e.style.setProperty('--h',[0,12,19,25,22,35,35,30][i]);$('cast').append(e)}function done(i){try{return localStorage.getItem('creation.v2.day'+i+'Complete')==='true'||JSON.parse(sessionStorage.getItem('creationDays')||'[]').includes(i)}catch{return false}}function showMap(){$('cover').hidden=true;$('mapScreen').hidden=false;$('map').replaceChildren();for(let i=1;i<=7;i++){let e=document.createElement(i<=7?'a':'article');if(i<=7)e.href='day'+i+'/index.html';e.innerHTML=`<img src="characters/0${i}.png"><div>Day ${i} · ${names[i-1]}</div><small>${i>7?'Coming soon':done(i)?'Completed ✓':'Play'}</small>`;$('map').append(e)}}$('start').onclick=()=>location.href='day1/index.html';$('free').onclick=showMap;$('back').onclick=()=>{$('cover').hidden=false;$('mapScreen').hidden=true};$('reset').onclick=()=>{if(!confirm(L10.tr('Reset all completed days and badges?')))return;try{for(let i=localStorage.length-1;i>=0;i--){let k=localStorage.key(i);if(/^creation\.v2\.day[1-7]Complete$/.test(k)||/^day[1-7]Complete$/.test(k)||k==='crystals'||k==='muted')localStorage.removeItem(k)}sessionStorage.removeItem('creationDays');showMap();$('status').textContent='Progress reset.'}catch{$('status').textContent='Storage unavailable.'}};const scenes=['day1/assets/day_01.webp','day2/assets/day_02.webp','day3/assets/land4.webp','day4/assets/day.webp','day5/assets/sky.webp','day6/assets/land.webp','day7/assets/meadow.webp'];function say(t){return speak(t)}function screen(id){for(let x of ['cover','mapScreen','collectionScreen','settingsScreen'])$(x).hidden=x!==id}function homeScreen(){screen('cover');let n=0;for(let i=1;i<=7;i++)if(done(i))n=i;document.body.style.backgroundImage=`linear-gradient(120deg,#0b204855,#1372a933),url(${scenes[Math.max(0,n-1)]})`;}function dance(el){el.animate([{transform:'translateY(0)'},{transform:'translateY(-18px) rotate(-8deg)'},{transform:'translateY(0) rotate(8deg)'},{transform:'translateY(0)'}],{duration:700});}function collection(){
+  screen('collectionScreen');
+  const gallery=$('badges');
+  const detail=$('demo');
+  gallery.replaceChildren();
+  detail.textContent='';
+  for(let day=1;day<=7;day++){
+    const earned=done(day);
+    const button=document.createElement('button');
+    button.className='badgeCard';
+    button.append(Journey.badge(day,earned,'',false));
+    button.onclick=()=>{
+      if(earned)dance(button.querySelector('img'));
+      const line=earned?Journey.skills[day-1][1]:'Finish this day to earn the badge.';
+      detail.textContent=line;
+      say(line);
+    };
+    gallery.append(button);
+  }
+}
+$('settings').onclick=()=>screen('settingsScreen');for(const k of ['lang','difficulty']){let el=$(k);el.value=sessionStorage.getItem('creationSetting.'+k)|| (k==='lang'?'en':'normal');el.onchange=()=>{sessionStorage.setItem('creationSetting.'+k,el.value);L10.refresh()}}$('resetTitle').onclick=()=>{if(!confirm(L10.tr('Reset all completed days and badges?')))return;sessionStorage.removeItem('creationDays');for(let i=1;i<=7;i++)localStorage.removeItem('creation.v2.day'+i+'Complete');sessionStorage.setItem('creationReset',String(Date.now()));$('settingsStatus').textContent='Progress reset.'};$('collection').onclick=collection;$('back').onclick=homeScreen;homeScreen();if(location.search.includes('map'))showMap();if(location.search.includes('collection'))collection();</script></html>
