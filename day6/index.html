@@ -1,0 +1,267 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Day 6</title><link rel="stylesheet" href="../common.css"><style>
+*{box-sizing:border-box}body{margin:0;overflow:hidden;color:#174773}#world{position:fixed;inset:0;background:url(assets/land.webp) center/cover}.scene{position:absolute;inset:0;background-size:cover;background-position:center;opacity:0;transition:opacity 1.3s;pointer-events:none}.scene.on{opacity:1}#field{position:absolute;inset:24vh 5vw 10vh;display:flex;align-items:center;justify-content:center;gap:3vw}#skip{position:absolute;bottom:3vh;right:3vw;z-index:40;border:0;border-radius:20px;padding:10px;background:white;color:#174773}button{cursor:pointer;touch-action:manipulation}.creature{border:0;background:transparent;position:absolute;width:clamp(65px,12vw,150px);height:clamp(55px,13vh,125px);padding:3px;animation:float 3s ease-in-out infinite alternate;filter:drop-shadow(0 3px 3px #00375c55)}.creature img,.animal{width:100%;height:100%;object-fit:contain}.creature.found{animation:none;filter:drop-shadow(0 0 12px gold);opacity:.45;pointer-events:none}.counter{position:absolute;bottom:0;left:50%;translate:-50% 0;background:#fff9e8ed;border-radius:22px;padding:10px;display:flex;gap:5px;align-items:center;min-height:7vh}.cube{width:min(3.5vw,4vh);aspect-ratio:1;background:var(--c);border:2px solid #0003;border-radius:4px;box-shadow:inset 0 3px 4px #fff6}.group{width:46%;height:85%;border:3px solid #fff9;border-radius:24px;background:#ffffffd9;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:8px;padding:15px}.group img{width:19%;height:22%;object-fit:contain}.group.aligned{display:grid;grid-template-columns:repeat(5,1fr);grid-auto-rows:25%;align-content:center}.group.aligned img{width:100%;height:100%}.reward{position:fixed;inset:0;background:#12365caa;z-index:45;display:flex;align-items:center;justify-content:center;gap:3vw;color:white;pointer-events:none}.reward img{height:40vh;max-width:25vw;object-fit:contain}.reward strong{font-size:clamp(30px,6vw,80px)}.intro5{position:fixed;inset:0;background:url(assets/land.webp) center/cover;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;color:white;text-shadow:0 3px 8px #17365b}.intro5 img{height:35vh;object-fit:contain;animation:rise 1.4s both}.intro5 h1{font-size:clamp(30px,5vw,70px)!important;text-align:center}.intro5 button{position:absolute;bottom:3vh;right:3vw;border:0;border-radius:20px;padding:10px}.hero{height:40vh;max-width:40vw;object-fit:contain;animation:pop .5s both}@keyframes float{to{transform:translate(10px,-9px)}}@keyframes pop{from{scale:.3;opacity:0}to{scale:1;opacity:1}}@keyframes rise{from{transform:translateY(35vh);opacity:0}to{transform:translateY(0);opacity:1}}@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+ .storyAnimal{position:absolute;pointer-events:none;object-fit:contain;will-change:transform;filter:drop-shadow(0 3px 4px #12365c33);animation:gentleAnimal 7s ease-in-out infinite alternate;animation-delay:var(--delay)}.storyAnimal img{width:100%;height:100%;object-fit:contain;animation:none;transform:scaleX(var(--face))}@keyframes storyTravel{0%{transform:translate(var(--from),0)}25%{transform:translate(calc(var(--from) * .5),var(--lift))}50%{transform:translate(0,calc(var(--lift) * -.45))}75%{transform:translate(calc(var(--to) * .5),calc(var(--lift) * .6))}100%{transform:translate(var(--to),0)}}@keyframes storyBob{from{rotate:-5deg}to{rotate:5deg}}
+.creature{animation:none;will-change:transform;touch-action:manipulation}.creature img{pointer-events:none;transform:scaleX(var(--face,1))}.creature.found{opacity:.45}.group:not(.aligned) img{animation:gameBob var(--bob,3s) ease-in-out infinite alternate;animation-delay:var(--delay,0s);pointer-events:none}.group.aligned img{animation:none;transform:none}@keyframes gameBob{0%{transform:translate(-3px,3px) rotate(-4deg)}100%{transform:translate(4px,-4px) rotate(4deg)}}
+#cinematic.cin5 .oldWorld,#cinematic.cin5 .newWorld{background-image:url(assets/land.webp)}#cinematic.cin5.leaving{opacity:0;transition:opacity .9s;pointer-events:none}#world.rising #sea{z-index:1;animation:seaRise 9s cubic-bezier(.42,0,.32,1) both;transition:none}#world.rising #sky{z-index:2;animation:skyRise 9s cubic-bezier(.42,0,.32,1) both;transition:none}#world.rising::after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;background:radial-gradient(ellipse at 50% 15%,rgba(222,248,255,.35),transparent 75%);animation:surfaceRise 9s ease-in-out both}#field.rising{animation:fishRise 4.5s ease-in-out both;pointer-events:none}@keyframes seaRise{0%{opacity:1;transform:translateY(0) scale(1.12)}45%{opacity:1}100%{opacity:1;transform:translateY(6%) scale(1.12)}}@keyframes skyRise{0%,12%{opacity:0;transform:translateY(-7%) scale(1.15)}45%{opacity:.38}75%{opacity:.85}100%{opacity:1;transform:translateY(0) scale(1)}}@keyframes surfaceRise{0%,100%{opacity:0}48%{opacity:.55}}@keyframes fishRise{0%{transform:translateY(0);opacity:1}25%{opacity:1}100%{transform:translateY(12vh);opacity:0}}@media(prefers-reduced-motion:reduce){#world.rising #sea,#world.rising #sky,#world.rising::after,#field.rising{animation:none}#world.rising #sea{opacity:0}#world.rising #sky{opacity:1}}#field.rising{animation:none;z-index:4}#field.rising .storyFish{opacity:0;transition:opacity 7s ease-in-out}#field.rising .storyBird{opacity:0;animation:storyTravel var(--duration) linear infinite, birdReveal 6.5s ease-in-out both;animation-delay:var(--delay),1.8s}@keyframes birdReveal{0%{opacity:0}100%{opacity:1}}@media(prefers-reduced-motion:reduce){#field.rising .storyBird{opacity:1}}#world.rising #prompt,#world.rising header,#world.rising #stageTitle{z-index:5}
+#field{flex-direction:column;gap:1vh}.animals,.food{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:1vw;width:100%;min-height:25%}.pet,.meal{border:2px solid #fff9;border-radius:18px;background:#fff9;min-width:65px;padding:5px;color:#174773}.pet{width:clamp(70px,15vw,150px);min-height:15vh}.pet img{height:9vh;width:100%;object-fit:contain}.meal{width:clamp(45px,7vw,80px);height:9vh}.meal img{width:100%;height:100%;object-fit:contain}.meal.selected{outline:5px solid gold}.meal:disabled{opacity:.25}.served{display:flex;justify-content:center;flex-wrap:wrap;min-height:20px}.served img{width:22px;height:22px}.storyAnimal{z-index:2}.pet.full{background:#e4ffcf}.storyPerson{height:32vh;width:20vw;object-fit:contain;animation:pop 1s both}#cinematic.cin6 .oldWorld,#cinematic.cin6 .newWorld{background-image:url(assets/land.webp)}#cinematic.cin6.leaving{opacity:0;transition:opacity .9s;pointer-events:none}
+
+.riverBoard,.trailBoard{position:relative;width:100%;height:78%;border-radius:24px;overflow:hidden;background:linear-gradient(135deg,#9ed66a99,#5d9d4299)}.riverWater{position:absolute;left:50%;translate:-50% 0;height:100%;background:repeating-linear-gradient(165deg,#5ccbe8 0px,#36a8d6 25px,#78d7ee 29px,#36a8d6 34px);border-inline:5px solid #e5d0a2}.bridgeRow{position:absolute;left:50%;top:50%;translate:-50% -50%;display:flex;gap:2px;height:12vh}.bridgeSlot,.looseBlock{border:3px dashed #fff;border-radius:7px;background:#ffffff55;flex:1;min-width:0}.bridgeSlot.filled,.looseBlock{background:#ee363d;border:2px solid #9b1720;box-shadow:inset 0 4px 4px #fff6}.riverPet,.trailPet{position:absolute;width:12vw;height:15vh;object-fit:contain;top:50%;translate:0 -50%;z-index:2;pointer-events:none}.blockTray{display:flex;gap:8px;justify-content:center;width:100%;height:10vh}.looseBlock{flex:0 0 5vw}.looseBlock:disabled{opacity:.12}.trailBoard{background:linear-gradient(135deg,#e8d1a2,#c9ab76)}.trailPet{left:2%;top:50%;transition:left .5s,top .5s}.trackChoice,.trailSample{position:absolute;width:8vw;height:12vh;translate:-50% -50%;border:2px solid #fff9;border-radius:15px;background:#fff8}.trackChoice img,.trailSample img{width:100%;height:100%;object-fit:contain;padding:4px;pointer-events:none}.trailSample{left:7%;top:13%;width:5vw;height:8vh}.pairBoard{display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:1vw;width:100%;min-height:55%}.pairPet{width:14vw;height:17vh;background:#fff9;border:2px solid white;border-radius:16px;padding:5px}.pairPet img{width:100%;height:100%;object-fit:contain}.pairPet.selected{outline:5px solid gold}.matched{display:flex;justify-content:center;gap:1vw;width:100%;min-height:15vh}.matchedPair{display:flex;gap:0;background:#e4ffcfbb;border-radius:12px;padding:3px}.matchedPair .pairPet{width:7vw;height:12vh;background:transparent;border:0;opacity:1}.hintGlow{outline:5px solid gold!important;filter:drop-shadow(0 0 12px gold)}
+@keyframes gentleAnimal{from{transform:translateX(-4px)}to{transform:translateX(4px)}}.bridgeRow{display:grid;gap:2px;height:auto;grid-template-columns:repeat(var(--cols),var(--unit));grid-auto-rows:var(--unit);width:auto!important}.bridgeSlot{width:var(--unit);height:var(--unit)}.bridgeSlot.filled,.looseBlock{background:var(--bc);border:2px solid var(--be)}.looseBlock{height:min(5vw,8vh);flex:0 0 min(5vw,8vh)}.shapePreview{display:grid;grid-template-columns:repeat(var(--cols),min(2vw,3vh));grid-auto-rows:min(2vw,3vh);gap:2px;position:absolute;top:3%;left:50%;translate:-50% 0}.shapePreview i{background:var(--bc);border:2px solid var(--be);border-radius:3px}.riverBoard{--unit:min(6vw,9vh)}.bridgeSlot{padding:0}.riverPet{width:10vw}.shapePreview{pointer-events:none}.trailGoal{position:absolute;left:92%;top:50%;translate:-50% -50%;font-size:8vh;color:#ffdb45;text-shadow:0 2px 5px #714a17}.trackChoice.visited{opacity:.6;background:transparent;border-color:transparent;pointer-events:none}
+.riverBoard,.trailBoard{background:none;overflow:visible}
+.riverWater{display:none}
+.riverPet,.trailPet,.storyAnimal img,.storyPerson{filter:drop-shadow(0 3px 2px #18360e90)}
+.bridgeSlot{background:#fcf9dfbd;border-color:#ac8059}
+.bridgeSlot.filled{background:var(--bc);border-color:var(--be)}
+.riverPet{top:54%;z-index:3}
+.trailPet{z-index:3}.trailGoal{left:74%!important}
+.partner-game[hidden]{display:none}
+#field:has(.partner-game){justify-content:center;gap:1vh}
+.partner-game{display:grid;grid-template-columns:minmax(100px,1fr) minmax(0,2.4fr);gap:3vw;align-items:stretch}
+.partner-zone{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1vh;min-width:0;padding:1.5vh 1vw;border-radius:20px;background:#fff8dbeb;border:2px solid #fff8}
+.partner-zone:first-child{background:#e4f4ffec}
+.partner-zone strong{font-size:clamp(14px,2.8vh,24px);text-align:center}
+.partner-zone .pairPet{width:clamp(50px,13vw,162px);height:19vh}
+.partner-choices{width:100%;gap:1vw}
+.featuredPair:empty{display:none}
+.featuredPair .matchedPair{background:#fff3dcec;padding:2vh 3vw 4vh;border:2px solid #fff;box-shadow:0 4px 18px #184d3560}
+.featuredPair .pairPet{width:clamp(76px,17vw,180px);height:24vh}
+.partner-heart{position:absolute;left:50%;top:5%;translate:-50% 0;color:#e84170;text-shadow:0 2px #fff;font-size:7vh;pointer-events:none}
+.matched{min-height:0}
+@media(max-height:480px){.partner-zone .pairPet{height:17vh}.matchedPair .pairPet{height:11vh}}
+
+#world:has(.riverBoard){background-position:center center}
+#world:has(.trailBoard){background-size:max(180vw,185vh) auto;background-position:left 66%}
+#world:has(.partner-game){background-position:left center}
+.riverBoard .bridgeRow{top:51%}
+.riverBoard .bridgeSlot{--unit:clamp(26px,max(6.7vh,var(--bridge-unit)),12vh)}
+.riverBoard .bridgeRow{--unit:clamp(26px,max(6.7vh,var(--bridge-unit)),12vh)}
+.riverBoard .shapePreview{max-height:24vh}
+#world .storyAnimal{animation:bankWalk var(--duration) ease-in-out var(--delay) infinite alternate}
+@keyframes bankWalk{0%{translate:0 0}25%{translate:calc(var(--to)*.25) -1.6px}50%{translate:calc(var(--to)*.50) 0}75%{translate:calc(var(--to)*.75) -1.6px}100%{translate:var(--to) 0}}
+@media(prefers-reduced-motion:reduce){#world .storyAnimal{animation:none}}
+
+
+.story-cast{position:fixed;left:50%;top:50%;translate:-50% -50%;width:max(100vw,177.68vh);height:max(100vh,56.28vw);pointer-events:none}
+.story-cast .storyAnimal,.story-cast .storyHuman{position:absolute;width:max-content;transform:translate(-50%,-100%);margin:0}
+.story-cast img{display:block;height:100%;width:auto;max-width:none;object-fit:contain;filter:drop-shadow(1px 4px 3px #17370e73)}
+.storyHuman{animation:human-reveal .8s ease-out both}
+@keyframes human-reveal{from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){.storyHuman{animation:none}}
+</style></head><body><div id="world"><div id="stageTitle">DAY 6 · ANIMALS AND PEOPLE</div><header><button id="home">⌂</button><button id="sound">🔊</button><button id="hintButton">?</button><div id="progress"></div></header><div id="prompt"></div><div id="field"></div><button id="skip" hidden>Skip ›</button></div><link rel="stylesheet" href="../game-controls.css"><script src="../game-controls.js"></script><script src="../game-audio.js"></script><style>
+#field:has(.partner-game){flex-direction:column;gap:1.5vh}
+.partner-game{display:flex;align-items:center;justify-content:center;gap:4vw;width:100%;min-height:40%;padding:.8vh 1vw}
+.partner-choices{display:flex;justify-content:center;gap:1.4vw}
+.partner-sample{display:grid;place-items:center;background:#fff3c4;border:3px solid #fff1d0;box-shadow:0 4px 10px #17365155}
+.partner-facing{transform:scaleX(-1)}
+.matchedPair{position:relative;padding-bottom:2.7vh}.matchedPair .partner-sample{box-shadow:none}
+.pair-count-label{position:absolute;bottom:.3vh;left:0;right:0;text-align:center;font-size:clamp(10px,1.9vh,18px);color:#23553d}
+/* Use the same definite image box for the sample, choices and finished pairs. */
+.pairPet{
+  --portrait-padding:clamp(4px,1.4vh,12px);
+  position:relative;
+  min-width:0;
+  min-height:0;
+  overflow:hidden;
+}
+.pairPet > img{
+  position:absolute;
+  display:block;
+  inset:var(--portrait-padding);
+  width:calc(100% - 2 * var(--portrait-padding));
+  height:calc(100% - 2 * var(--portrait-padding));
+  object-fit:contain;
+  object-position:center;
+  pointer-events:none;
+}
+
+
+.story-cast{position:fixed;left:50%;top:50%;translate:-50% -50%;width:max(100vw,177.68vh);height:max(100vh,56.28vw);pointer-events:none}
+.story-cast .storyAnimal,.story-cast .storyHuman{position:absolute;width:max-content;transform:translate(-50%,-100%);margin:0}
+.story-cast img{display:block;height:100%;width:auto;max-width:none;object-fit:contain;filter:drop-shadow(1px 4px 3px #17370e73)}
+.storyHuman{animation:human-reveal .8s ease-out both}
+@keyframes human-reveal{from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){.storyHuman{animation:none}}
+
+.matched{gap:clamp(2px,.6vw,8px);max-width:100%}
+.matched:not(:empty) .matchedPair{flex:0 1 auto;min-width:0}
+.matched .matchedPair .pairPet{width:min(5.5vw,11vh);height:clamp(28px,10vh,82px);--portrait-padding:clamp(2px,.55vh,6px)}
+.matched .partner-sample,.matched .matchedPair .pairPet{opacity:1}
+.partner-progress{padding:2px 12px;border-radius:24px;background:#fff6d8;color:#174773;font-size:clamp(13px,2.4vh,22px);font-weight:bold}
+.partner-finale img{transform:scaleX(var(--face,1))}
+</style><script src="../localize.js"></script><script src="../speech.js"></script><script src="../celebrate.js"></script><script src="../journey.js"></script><script src="../paint.js"></script><script src="../gesture-hint.js"></script><script src="../trace-number.js"></script><script src="../character-motion.js"></script><script>
+const $=id=>document.getElementById(id),f=$('field'),wait=ms=>new Promise(r=>setTimeout(r,ms)),char=n=>'../characters/'+String(n).padStart(2,'0')+'.png',names=['Zero','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten'],rand=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[rand(0,a.length-1)];let run=0,round=0,busy=false,story=false,deck=[],hint=()=>{},muted=Journey.get('muted',false);const total=7;let trackRounds=[],trackLengths=[];function prompt(t){$('prompt').textContent=t;return speak(t)}function img(k){let i=document.createElement('img');i.src='assets/'+k+(['apple','banana','carrot'].includes(k)?'.svg':'.webp');i.alt=k;return i}function opening(){run++;stopSpeech();f.replaceChildren();$('prompt').textContent='';Journey.progress(0,total);let e=document.createElement('div');e.id='cinematic';e.className='cin6';e.innerHTML=`<div class="oldWorld"></div><div class="newWorld"></div><div class="goldLight"></div><img class="traveler" src="${char(6)}"><div class="cinTitle">DAY 6<br><span>Animals and People</span></div><button class="skipScene">Skip ›</button>`;document.body.append(e);let done=false;function next(){if(done)return;done=true;clearTimeout(timer);traceDayNumber(6,()=>{e.remove();tell()},e)}let timer=setTimeout(next,6200);e.querySelector('button').onclick=next}async function tell(){let t=++run;story=true;$('skip').hidden=false;f.replaceChildren();const cast=document.createElement('div');
+cast.className='story-cast';
+f.append(cast);
+const placements=[
+  ['rabbit',15,70,11,2],['monkey',29,59,13,-2.5],['elephant',26,82,20,2],
+  ['lion',89,70,15,-2],['giraffe',16,50,23,1],['zebra',81,88,16,2.5]
+];
+placements.forEach(args=>placeOnGrass(cast,...args));
+for(let [line,ms] of [['On the sixth day, God made animals.',3500],['Look! Animals are walking and running!',3500],['God made people, too.',3500],['God made people in His image.',3500],['God saw that everything was very good.',3500],['This was the sixth day.',2500]]){if(t!==run)return;if(line==='Look! Animals are walking and running!')GameAudio.cue('grass-steps');if(line==='God made people, too.'){placeOnGrass(cast,'person1',68,70,25);placeOnGrass(cast,'person2',75,70,24);}await Promise.all([prompt(line),wait(ms)])}if(t!==run)return;f.replaceChildren();let i=document.createElement('img');i.src=char(6);i.className='hero';f.append(i);await Promise.all([prompt('Here comes Six!'),wait(1600)]);if(t===run)start()}const kinds=['rabbit','monkey','elephant','lion','giraffe','zebra'];const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){let j=rand(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+function start(){GameAudio.stopCue();run++;stopSpeech();story=false;$('skip').hidden=true;round=0;let level=GameSettings.get('difficulty','normal'),same=pick(level==='easy'?[2,3,4]:level==='hard'?[6,7,8]:[4,5,6]);deck=[same,same,level==='easy'?rand(3,5):level==='hard'?rand(8,10):rand(7,10)];trackRounds=shuffle(kinds).slice(0,3);
+  trackLengths=randomNumbers(level==='easy'?1:2,level==='hard'?6:5,3);
+  question()}
+function button(cls,label){let e=document.createElement('button');e.className=cls;e.setAttribute('aria-label',label);return e}
+function glow(e){if(!e)return;e.classList.add('hintGlow');setTimeout(()=>e.classList.remove('hintGlow'),1400)}
+function question(){busy=false;f.replaceChildren();Journey.progress(round,total);if(round===total){Journey.complete(6,opening,()=>location.href="../day7/index.html");return}if(round<3)river(deck[round]);else if(round<6)trail(trackLengths[round-3]);else pairs()}
+const palette=['','#ed292f','#ff941f','#ffdc24','#65c832','#35c5e5','#5930ad','#a45bc9','#e832b5','#999999','#ffffff'];
+function blockPaint(e,n,i){e.style.setProperty('--bc',n===7?palette[i%7+1]:palette[n]);e.style.setProperty('--be',n===10?'#ed292f':'#0005')}
+function river(n){let board=document.createElement('div');board.className='riverBoard';let cols=round===0?n:round===1?Math.ceil(n/2):Math.ceil(n/3);let cells=Array.from({length:n},(_,i)=>[i%cols,Math.floor(i/cols)]);if(round===2&&n%cols===1)cells[n-1][0]=cols-1;let pet=img(pick(kinds));pet.className='riverPet';pet.style.left='23%';board.append(pet);let row=document.createElement('div');row.className='bridgeRow';row.style.setProperty('--cols',cols);row.style.setProperty('--bridge-unit',Math.min(12,17/cols)+'vw');board.append(row);let preview=document.createElement('div');preview.className='shapePreview';preview.style.setProperty('--cols',cols);board.append(preview);f.append(board);let tray=document.createElement('div');tray.className='blockTray';f.append(tray);let filled=0,slots=[];const register=paintAcross(row);prompt('Color the bridge blocks!');cells.forEach(([x,y],i)=>{let e=button('bridgeSlot','Bridge space '+(i+1));e.style.gridColumn=x+1;e.style.gridRow=y+1;blockPaint(e,n,i);row.append(e);slots.push(e);let p=document.createElement('i');p.style.gridColumn=x+1;p.style.gridRow=y+1;blockPaint(p,n,i);preview.append(p);paintRegion(e,()=>place(e),{color:e.style.getPropertyValue("--bc"),enabled:()=>!busy,register})});for(let i=0;i<n;i++){let e=button('looseBlock','Block');blockPaint(e,n,i);tray.append(e);e.disabled=true}tray.hidden=true;function place(slot){
+  if(busy||slot.classList.contains('filled'))return;
+  slot.classList.add('filled');
+  rememberGesture('rub');
+  FX.move();
+  const ordinal=++filled;
+  const currentRun=run;
+  showPaintNumber(slot,ordinal);
+  if(ordinal!==n)return;
+  busy=true;
+  const crossed=CharacterMotion.play(pet,[
+    {left:'23%',transform:'none'},
+    {left:'33.5%',transform:'translateY(-8px) rotate(-3deg)'},
+    {left:'44%',transform:'none'},
+    {left:'54.5%',transform:'translateY(-8px) rotate(3deg)'},
+    {left:'65%',transform:'none'}
+  ],{duration:1800,fill:'forwards',easing:'ease-in-out'});
+  Promise.all([crossed,wait(2100)]).then(()=>{
+    if(currentRun!==run)return;
+    pet.style.left='65%';
+    success(board,n,false);
+  });
+}const nextBlock=()=>slots.find(slot=>!slot.classList.contains('filled'));hint=()=>glow(nextBlock());gestureHint(board,()=>!busy&&{target:nextBlock(),mode:'rub'},{tutorial:'rub'})}
+function print(kind){
+  const image=document.createElement('img');
+  image.src='assets/track-'+kind+'.webp';
+  image.alt='';
+  return image;
+}
+function trail(n){let k=trackRounds[round-3]||pick(kinds),board=document.createElement('div');board.className='trailBoard';f.append(board);let pet=img(k);pet.className='trailPet';pet.style.translate='-50% -50%';pet.style.left='7%';board.append(pet);let sample=document.createElement('div');sample.className='trailSample';sample.append(print(k));board.append(sample);let goal=document.createElement('div');goal.className='trailGoal';goal.textContent='★';board.append(goal);let step=0,correct=null,t=run;prompt('Follow the '+k+' footprints!');function next(){if(t!==run)return;board.querySelectorAll('.trackChoice:not(.visited)').forEach(e=>e.remove());let choices=shuffle([k,...shuffle(kinds.filter(x=>x!==k)).slice(0,GameSettings.get('difficulty','normal')==='easy'?1:GameSettings.get('difficulty','normal')==='hard'?3:2)]);choices.forEach((v,i)=>{let e=button('trackChoice',v+' footprint');e.style.left=(20+step*45/Math.max(1,n-1))+'%';e.style.top=(22+i*55/Math.max(1,choices.length-1))+'%';e.append(print(v));board.append(e);if(v===k)correct=e;e.onclick=async()=>{if(busy||t!==run)return;if(v!==k){FX.bad(e);return}busy=true;FX.move();e.classList.add('visited');e.disabled=true;board.querySelectorAll('.trackChoice:not(.visited)').forEach(x=>x.remove());pet.style.left=e.style.left;pet.style.top=e.style.top;await wait(650);if(t!==run)return;step++;if(step===n){pet.style.left='74%';pet.style.top='50%';await wait(750);if(t===run)success(board,n,false)}else{busy=false;next()}}})}next();hint=()=>glow(correct);gestureHint(board,()=>!busy&&correct)}
+function pairs(){
+  const pairs=[...shuffle(kinds).map(kind=>[kind,kind]),['person1','person2']];
+  const optionCount=GameSettings.get('difficulty','normal')==='easy'?2:3;
+  const board=document.createElement('div');
+  board.className='partner-game';
+  const found=document.createElement('div');
+  found.className='matched';
+  const featured=document.createElement('div');
+  featured.className='featuredPair';
+  const sampleZone=document.createElement('div');
+  sampleZone.className='partner-zone';
+  const choicesZone=document.createElement('div');
+  choicesZone.className='partner-zone';
+  const sampleTitle=document.createElement('strong');
+  sampleTitle.textContent='Find my partner';
+  const choicesTitle=document.createElement('strong');
+  choicesTitle.textContent='Choose a friend';
+  board.append(sampleZone,choicesZone);
+  const progress=document.createElement('output');
+  progress.className='partner-progress';
+  progress.textContent='0 / '+pairs.length;
+  f.append(board,featured,found,progress);
+  let count=0;
+
+  function showPair(){
+    const [sampleKind,answer]=pairs[count];
+    const sample=document.createElement('div');
+    sample.className='pairPet partner-sample';
+    const sampleImage=img(sampleKind);
+    sample.append(sampleImage);
+    const choices=document.createElement('div');
+    choices.className='partner-choices';
+    const alternatives=shuffle(kinds.filter(kind=>kind!==answer)).slice(0,optionCount-1);
+    for(const kind of shuffle([answer,...alternatives])){
+      const candidate=button('pairPet',kind);
+      const sprite=img(kind);
+      if(kinds.includes(kind))sprite.classList.add('partner-facing');
+      candidate.append(sprite);
+      candidate.onclick=async()=>{
+        if(busy)return;
+        if(kind!==answer){FX.bad(candidate);return;}
+        busy=true;
+        const currentRun=run;
+        const origins=[sample,candidate].map(pet=>pet.getBoundingClientRect());
+        const pair=document.createElement('div');
+        pair.className='matchedPair';
+        pair.setAttribute('aria-label',L10.tr('One pair'));
+        candidate.disabled=true;
+        const label=document.createElement('span');
+        label.className='pair-count-label';
+        label.textContent='One pair';
+        pair.append(sample,candidate,label);
+        featured.replaceChildren(pair);
+        board.hidden=true;
+        const motion=Promise.all([
+          CharacterMotion.hop(sample,origins[0]),
+          CharacterMotion.hop(candidate,origins[1],65)
+        ]);
+        const narration=prompt('One and one make one pair!');
+        await motion;
+        const heart=document.createElement('span');
+        heart.className='partner-heart';
+        heart.textContent='♥';
+        heart.setAttribute('aria-hidden','true');
+        pair.append(heart);
+        const cuddle=Promise.all([sample,candidate].map((pet,i)=>CharacterMotion.play(pet,[
+          {translate:'0 0',rotate:'0deg'},
+          {translate:(i?'-.8vw':' .8vw')+' -7px',rotate:(i?'-8deg':'8deg')},
+          {translate:'0 0',rotate:'0deg'}
+        ],{duration:620,easing:'ease-in-out'})));
+        await Promise.all([cuddle,narration,wait(1000)]);
+        if(currentRun!==run)return;
+        heart.remove();
+        found.append(pair);
+        count++;
+        progress.textContent=count+' / '+pairs.length;
+        if(count===pairs.length)await pairFinale();
+        else{
+          busy=false;
+          showPair();
+        }
+      };
+      choices.append(candidate);
+    }
+    sampleZone.replaceChildren(sampleTitle,sample);
+    choicesZone.replaceChildren(choicesTitle,choices);
+    board.hidden=false;
+    hint=()=>glow(sample);
+    gestureHint(board,()=>!busy&&choices);
+    prompt('Find this friend’s partner!');
+  }
+
+  showPair();
+}
+function placeOnGrass(cast,kind,x,y,height,travel=0,face=travel<0?-1:1){
+  const sprite=document.createElement('div');
+  sprite.className=travel?'storyAnimal':'storyHuman';
+  sprite.style.cssText=`left:${x}%;top:${y}%;height:${height}%;--to:${travel}vw;--duration:${5+height*.18}s;--delay:${-x*.08}s;--face:${face}`;
+  sprite.append(img(kind));
+  sprite.style.setProperty('--face',face);
+  cast.append(sprite);
+}
+
+async function pairFinale(){
+  const currentRun=run;
+  clearGestureHint();
+  const cast=document.createElement('div');
+  cast.className='story-cast partner-finale';
+  cast.setAttribute('aria-label',L10.tr('Look! All seven pairs are together.'));
+  f.replaceChildren(cast);
+  Journey.progress(total,total);
+  const groupPositions=[
+    ['giraffe',18,49,19],['lion',83,52,12],['monkey',34,59,11],
+    ['rabbit',17,68,10],['person1',72,73,20],['zebra',86,80,15],
+    ['elephant',27,86,17]
+  ];
+  for(const [kind,x,y,height] of groupPositions){
+    const partner=kind==='person1'?'person2':kind;
+    const gap=kind==='elephant'?4.5:3.6;
+    placeOnGrass(cast,kind,x-gap,y,height,0,1);
+    placeOnGrass(cast,partner,x+gap,y,height*.94,0,partner==='person2'?1:-1);
+  }
+  await Promise.all([prompt('Look! All seven pairs are together.'),wait(4700)]);
+  if(currentRun!==run)return;
+  Journey.complete(6,opening,()=>location.href='../day7/index.html');
+}
+async function success(p,n,share){busy=true;let t=run;FX.good(p,true);await wait(400);if(t!==run)return;let r=document.createElement('div');r.className='reward';function add(n){let i=document.createElement('img');i.src=char(n);r.append(i)}function sign(s){let e=document.createElement('strong');e.textContent=s;r.append(e)}if(share){add(n*2);sign('=');add(n);sign('+');add(n)}else add(n);document.body.append(r);
+  [...r.querySelectorAll('img')].forEach((friend,index)=>CharacterMotion.pop(friend,index*80));
+  await Promise.all([prompt(share?`${names[n*2]} equals ${names[n]} plus ${names[n]}!`:''),wait(2400)]);r.remove();if(t===run){round++;question()}}$('skip').onclick=start;$('home').onclick=()=>{stopSpeech();location.href='../index.html?map=1'};$('sound').textContent=muted?'🔇':'🔊';$('sound').onclick=()=>{muted=!muted;Journey.set('muted',muted);$('sound').textContent=muted?'🔇':'🔊';if(muted)stopSpeech()};$('hintButton').onclick=()=>{if(story||busy)return;speak(round<3?'Count the empty spaces.':round<6?'Look at the shape of the footprints.':'Look at this friend. Who is the partner?')};opening();</script></body></html>

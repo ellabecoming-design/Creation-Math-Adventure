@@ -1,0 +1,121 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Day 4</title><link rel="stylesheet" href="../common.css"><style>
+*{box-sizing:border-box}body{margin:0;overflow:hidden;color:#174773;background:#17365b}#world{position:fixed;inset:0;background:url(../day3/assets/land4.webp) center/cover} .scene{position:absolute;inset:0;background-position:center;background-size:cover;opacity:0;transition:opacity 2s ease;pointer-events:none}.scene.on{opacity:1}#prompt{position:absolute;top:14vh;left:10%;width:80%;text-align:center;background:#fff8dfed;border-radius:24px;padding:8px;z-index:4}#field{position:absolute;inset:29vh 5vw 5vh;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3vh}#skip{position:absolute;bottom:2vh;right:2vw;z-index:40;border:0;border-radius:20px;padding:8px 18px;background:#ffffffcf;color:#174773}button{cursor:pointer;touch-action:manipulation} .board,.options{display:flex;align-items:flex-end;justify-content:center;gap:2vw;width:100%;padding:2vh 2vw;background:#fff9e9e8;border-radius:24px;box-shadow:0 5px 18px #17365b55}.board{height:35vh}.options{height:25vh}.tile{border:2px solid #b5d6e6;border-radius:18px;background:#fffdf4;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:1vh 1vw;min-width:9vw;height:100%;color:#174773}.tile img{width:100%;height:100%;object-fit:contain;min-height:0}.pattern .tile{flex:1;max-width:15vw;justify-content:center}.pattern .tile img{max-height:19vh}.missing{border:3px dashed #7495ad;background:#eaf5ffbb;justify-content:center;font-size:48px!important}.stack{display:grid;grid-template-columns:repeat(var(--cols),var(--unit));grid-auto-rows:var(--unit);gap:1px;justify-content:center;align-content:end;--unit:min(3.2vh,3vw)}.cube{border:2px solid var(--edge);background:linear-gradient(145deg,#ffffff55,transparent 45%),var(--color);border-radius:4px;box-shadow:inset 0 -2px 2px #0002}.tile b{margin-top:4px}.hero{height:37vh;max-width:40vw;object-fit:contain;filter:drop-shadow(0 0 25px #ffe67c);animation:pop .6s both}.skyObject{position:absolute;top:12%;left:48%;height:25vh;max-width:28vw;object-fit:contain;filter:drop-shadow(0 0 25px #ffe78d);animation:pop 1s both;pointer-events:none;z-index:2}.reward{position:absolute;inset:0;display:grid;place-items:center;background:#102f6388;z-index:45;pointer-events:none}.reward img{height:48vh;max-width:45vw;object-fit:contain;filter:drop-shadow(0 0 30px gold)}.reward strong{position:absolute;bottom:12%;background:#fff2ad;padding:12px 35px;border-radius:24px;font-size:36px}.hint{outline:5px solid gold!important}@keyframes pop{from{scale:.3;opacity:0}to{scale:1;opacity:1}}#cinematic.cin4 .oldWorld,#cinematic.cin4 .newWorld{background-image:url(../day3/assets/land4.webp)}#cinematic.cin4.leaving{opacity:0;transition:opacity .9s;pointer-events:none}#progress{z-index:5}.parade{display:flex;align-items:flex-end;justify-content:center;gap:2vw;width:100%}.parade img{max-width:18vw;height:30vh;object-fit:contain;animation:pop .7s both}
+
+.stack{--unit:min(2.65vh,2.8vw);flex-shrink:0}.tile{min-height:0}.buildSlot{justify-content:flex-end!important;min-width:9vw}.buildSlot .stack{min-height:0}.buildSlot b{font-size:clamp(16px,3vh,32px)}.buildOptions{align-items:center;justify-content:center;gap:3vw}.feedCube{width:min(13vh,13vw);height:min(13vh,13vw);border:3px solid #0003;border-radius:14px;box-shadow:inset 0 4px 8px #fff8,0 5px 10px #0003;background:linear-gradient(145deg,#ffffff66,transparent 50%),var(--color);touch-action:manipulation}.feedCube:active{transform:scale(.94)}.buildCount{font-size:clamp(20px,4vh,42px);font-weight:bold}.newCube{animation:cubeIn .18s ease-out both}@keyframes cubeIn{from{transform:translateY(18vh) scale(.65);opacity:.3}to{transform:none;opacity:1}}.storySun{position:absolute;left:46%;top:18%;width:15vh;height:15vh;border-radius:50%;background:radial-gradient(circle,#fffef2 0%,#fff7b2 55%,#ffdb65 85%,#ffb43a);box-shadow:0 0 55px 25px #ffe69b99;animation:sunRise 2s ease-out both;pointer-events:none;z-index:2}@keyframes sunRise{from{opacity:0;transform:translateY(12vh)}to{opacity:1;transform:none}}.scene.moonOnly{filter:brightness(.48) saturate(.7)}.storyMoon{position:absolute;left:63%;top:16%;width:14vh;height:14vh;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fffbe5,#e8dfbd 65%,#c6c2ad);box-shadow:0 0 35px #e7e8ff99;animation:sunRise 1.8s both;pointer-events:none;z-index:2}
+#skyFocus{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity 1.2s ease;background:radial-gradient(ellipse at var(--x,50%) var(--y,20%),transparent 0%,transparent 12%,rgba(3,13,38,.48) 65%);z-index:1}#skyFocus.active{opacity:1}#skyFocus.stars{background:linear-gradient(to bottom,transparent 0%,transparent 34%,rgba(3,13,38,.48) 85%)}
+.stack{--unit:min(2.15vh,2.8vw);gap:1px}.board:not(.pattern) .tile{justify-content:flex-end}.board:not(.pattern) .tile b{font-size:clamp(14px,2.8vh,28px);line-height:1.05;flex-shrink:0}.newCube{animation:cubeIn .18s ease-out both}@keyframes cubeIn{from{transform:translateY(-2vh) scale(.8);opacity:.3}to{transform:none;opacity:1}}.pattern{gap:1vw}.pattern .tile{min-width:0;padding:1vh .5vw}.pattern .selectedHole{outline:4px solid #eab83c;outline-offset:2px}.pattern .tile{min-width:0;flex:1 1 0}.board.pattern{gap:.55vw;padding:1.5vh 1vw}.board.pattern .tile{padding:.5vh .2vw;border-radius:12px}.board.pattern .missing{font-size:clamp(20px,4vw,48px)!important} .board.pattern{--group-gap:.55vw;gap:var(--group-gap);align-items:stretch}.patternGroup{display:flex;flex:1 1 0;min-width:0;gap:.55vw;position:relative;transition:margin .35s ease}.patternGroup .tile{max-width:none;min-width:0;flex:1 1 0}.board.pattern[data-hint-level="1"] .patternGroup:not(:first-child){margin-left:.65vw}.board.pattern[data-hint-level="2"] .patternGroup:not(:first-child),.board.pattern[data-hint-level="3"] .patternGroup:not(:first-child){margin-left:1.25vw}.board.pattern[data-hint-level="3"] .patternGroup:after{content:"";position:absolute;inset:-4px;border:2px dashed #d59a24;border-radius:15px;pointer-events:none}.color-stack .cube{position:relative}
+
+.options[hidden]{display:none}
+.board.pattern.pattern-solved{gap:clamp(5px,1.1vw,16px)}
+.board.pattern.pattern-solved .patternGroup{margin:0;padding:clamp(3px,.8vw,10px);border:2px solid #f8c958;border-radius:16px;background:#fff4cc;animation:pattern-unit .58s ease both;animation-delay:var(--group-delay)}
+.board.pattern.pattern-solved .patternGroup::after{content:none}
+.board.pattern.pattern-solved .tile{opacity:1}
+@keyframes pattern-unit{0%{background:#ffffffb0}45%{translate:0 -5px;background:#ffe18a}100%{translate:0 0;background:#fff4cc}}
+@media(prefers-reduced-motion:reduce){.board.pattern.pattern-solved .patternGroup{animation:none}}
+</style></head><body><div id="world"><div class="scene" id="day" style="background-image:url(assets/day.webp)"></div><div class="scene" id="sunset" style="background-image:url(assets/sunset.webp)"></div><div class="scene" id="night" style="background-image:url(assets/night.webp)"></div><div id="skyFocus"></div><div id="stageTitle">DAY 4 · SUN, MOON AND STARS</div><header><button id="home">⌂</button><button id="sound">🔊</button><button id="hintButton">?</button><div id="progress"></div></header><div id="prompt"></div><div id="field"></div><button id="skip" hidden>Skip ›</button></div><style>
+#field:has(.color-stack){gap:3vh}
+#field .count-pattern{height:18vh;flex-shrink:0;padding:0;gap:clamp(12px,3vw,38px);background:none;box-shadow:none}
+.count-pattern .tile{flex:0 1 clamp(52px,14vw,135px);min-width:0;padding:.5vh .5vw}
+#field .count-pattern .missing{justify-content:center;font-size:clamp(28px,6vh,56px)!important}
+.count-pattern .stack{--unit:min(1.28vh,2.8vw);gap:0}
+.count-pattern .stack .cube{border-width:1px;border-radius:2px}
+.color-stack{display:grid;grid-template-columns:repeat(4,var(--paint-size));grid-auto-rows:var(--paint-size);gap:clamp(3px,.7vh,7px);--paint-size:min(11vh,18vw);justify-content:center}
+.color-stack .cube{min-width:0;min-height:0;padding:0;border-radius:10px}
+.color-stack .cube{position:relative}
+</style><link rel="stylesheet" href="../game-controls.css"><script src="../game-controls.js"></script><script src="../game-audio.js"></script><script src="../localize.js"></script><script src="../speech.js"></script><script src="../celebrate.js"></script><script src="../journey.js"></script><script src="../paint.js"></script><script src="../gesture-hint.js"></script><script src="../trace-number.js"></script><script src="../character-motion.js"></script><script>
+const $=id=>document.getElementById(id),f=$('field'),wait=ms=>new Promise(r=>setTimeout(r,ms)),names=['Zero','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten'],char=n=>`../characters/${String(n).padStart(2,'0')}.png`;let muted=Journey.get('muted',false),run=0,round=0,busy=false,hint=null,story=false;const total=9;function scene(n){['day','sunset','night'].forEach((x,i)=>$(x).classList.toggle('on',i===n))}function prompt(t){$('prompt').textContent=t;return speak(t)}function opening(){run++;stopSpeech();scene(-1);f.replaceChildren();$('prompt').textContent='';Journey.progress(0,total);let e=document.createElement('div');e.id='cinematic';e.className='cin4';e.innerHTML=`<div class="oldWorld"></div><div class="newWorld"></div><div class="goldLight"></div><img class="traveler" src="${char(4)}"><div class="cinTitle">DAY 4<br><span>Sun, Moon and Stars</span></div><button class="skipScene">Skip ›</button>`;document.body.append(e);let done=false;function next(){if(done)return;done=true;clearTimeout(timer);traceDayNumber(4,()=>{e.remove();tell()},e)}let timer=setTimeout(next,6200);e.querySelector('button').onclick=next}
+async function tell(){let t=++run;story=true;$('skip').hidden=false;const lines=[['On the fourth day, God made lights in the sky.',-1],['God made the sun to shine during the day.',0,'sun'],['The sun went down.',1],['God made the moon to shine at night.',2,'moon'],['He made the stars, too!',2,'star'],['The lights help us know the days, seasons, and years.',0],['God saw that it was good. This was the fourth day.',2],['Look! Here comes Four! What comes next?',2,'hero']];for(let [line,n,obj] of lines){if(t!==run)return;scene(n);f.replaceChildren();if(obj==='sun')GameAudio.cue('light');if(obj==='moon'||obj==='star')GameAudio.cue('stars');let focus=$('skyFocus');focus.classList.toggle('active',['sun','moon','star'].includes(obj));focus.classList.toggle('stars',obj==='star');focus.style.setProperty('--x',obj==='moon'?'65%':'50%');focus.style.setProperty('--y',obj==='moon'?'16%':'3%');if(obj==='hero'){let im=document.createElement('img');im.className='hero';im.src=char(4);f.append(im)}await Promise.all([prompt(line),wait(2200)])}if(t===run)start()}
+function start(){GameAudio.stopCue();$('skyFocus').classList.remove('active','stars');$('day').classList.remove('moonOnly');run++;stopSpeech();story=false;$('skip').hidden=true;round=0;patterns=makePatterns();
+  const easy=GameSettings.get('difficulty','normal')==='easy';
+  const length=easy?3:4;
+  sequences=randomNumbers(1,easy?4:7,4).map(start=>Array.from({length},(_,i)=>start+i));
+  holes=sequences.map(sequence=>randomNumbers(0,sequence.length-1,1)[0]);
+  scene(0);question()}$('skip').onclick=start;let patterns=[];function makePatterns(){let types=[[0,1],[0,0,1],[0,1,1],[0,1,2]];let selected=[types[0],shuffle(types.slice(1,3))[0],types[3],...shuffle(types.slice(1)) .slice(0,2)];if(GameSettings.get('difficulty','normal')==='easy')selected=Array(5).fill(types[0]);else if(GameSettings.get('difficulty','normal')==='normal')selected=[types[0],types[1],types[2],types[1],types[2]];let positions=shuffle(['first','middle','last']);return selected.map((unit,i)=>{let icons=shuffle(['sun','moon','star']),p=Array.from({length:i<3?3:4},()=>unit).flat().map(x=>icons[x]);let candidates=[];for(let a=0;a<p.length;a++){if(i<3||GameSettings.get('difficulty','normal')==='easy'){if((positions[i%3]==='first'&&a===0)||(positions[i%3]==='last'&&a===p.length-1)||(positions[i%3]==='middle'&&a>0&&a<p.length-1))candidates.push([a]);}else for(let b=a+2;b<p.length;b++){if(p[a]!==p[b])candidates.push([a,b]);}}let holes=shuffle(candidates)[0];return {p,holes,unitLength:unit.length}})};let sequences=[],holes=[];const colors=['','#ed292f','#ff941f','#ffdc24','#65c832','#35c5e5','#5930ad','#a45bc9','#e832b5','#999999','#ffffff'];function blocks(n){let cols=1;return `<div class="stack" style="--cols:${cols}">${Array.from({length:n},(_,i)=>`<i class="cube" style="--color:${n===7?colors[n-i]:colors[n]};--edge:${n===10?'#ed292f':'#0004'}"></i>`).join('')}</div>`}function icon(n){return `<img src="assets/${n}.png" alt="${n}">`}function tile(html,button=false){let b=document.createElement(button?'button':'div');b.className='tile';b.innerHTML=html;return b}function shuffle(a){return a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1])}function question(){busy=false;hint=null;f.replaceChildren();if(round>=total){
+  scene(2);
+  Journey.complete(4,opening,()=>location.href="../day5/index.html?journey=1");
+  return;
+}scene(round<2?0:round<5?1:2);let board=document.createElement('div'),opts=document.createElement('div');board.className='board';opts.className='options';f.append(board,opts);if(round<5){board.classList.add('pattern');opts.classList.add('pattern');prompt('Complete the pattern!');let {p,holes,unitLength}=patterns[round],remaining=new Set(holes),slots=[],mistakes=0;function patternMistake(b){FX.bad(b);mistakes=Math.min(3,mistakes+1);board.dataset.hintLevel=mistakes}function refresh(){const i=remaining.values().next().value;slots.forEach((slot,j)=>slot.classList.toggle('selectedHole',i===j))}function place(i,n,b){if(busy||i!==remaining.values().next().value)return;if(p[i]!==n){patternMistake(b);return}let slot=slots[i];slot.innerHTML=icon(n);slot.classList.remove('missing','selectedHole');slot.disabled=true;remaining.delete(i);if(!remaining.size){
+  opts.hidden=true;
+  board.classList.add('pattern-solved');
+  [...board.children].forEach((group,index)=>group.style.setProperty('--group-delay',index*260+'ms'));
+  success(board,'Look! The same group repeats.',null,3200);
+  return;
+}FX.good(slot);refresh()}p.forEach((n,i)=>{let slot=tile(holes.includes(i)?'?':icon(n),holes.includes(i));slots.push(slot);if(i%unitLength===0){let group=document.createElement("div");group.className="patternGroup";board.append(group)}board.lastElementChild.append(slot);if(holes.includes(i)){slot.classList.add('missing');slot.setAttribute('aria-label','Empty space '+(i+1));slot.onclick=()=>{if(busy)return;if(i!==remaining.values().next().value)showHint('.selectedHole');else{showHint('.options .tile');speak('Look for the part that repeats.')}}}});for(let n of shuffle(['sun','moon','star'])){let b=tile(icon(n),true);opts.append(b);b.onclick=()=>{if(busy)return;let i=remaining.values().next().value;if(i===undefined){patternMistake(b);return}place(i,n,b)}}refresh();
+gestureHint(board,()=>!busy&&board.querySelector('.selectedHole'));
+}else{
+  clearGestureHint();
+  opts.remove();
+  board.classList.add('count-pattern');
+  const j=round-5, sequence=sequences[j], missing=holes[j], answer=sequence[missing];
+  prompt('What number is missing? Color that many blocks.');
+  let missingEntry;
+  sequence.forEach((n,i)=>{
+    const entry=tile(i===missing?'?':blocks(n)+`<b>${n}</b>`);
+    if(i===missing){
+      entry.classList.add('missing');
+      missingEntry=entry;
+    }
+    board.append(entry);
+  });
+  const stack=document.createElement('div');
+  stack.className='color-stack';
+  f.append(stack);
+  const capacity=12;
+  const paintColor='#a69bd0';
+  const painted=[];
+  const register=paintAcross(stack);
+  for(let i=0;i<capacity;i++){
+    const cell=document.createElement('button');
+    cell.type='button';
+    cell.className='cube';
+    cell.setAttribute('aria-label',L10.tr('Block')+' '+(i+1));
+    cell.style.setProperty('--color','#f2f2f2');
+    cell.style.setProperty('--edge','#8ca7bd');
+    stack.append(cell);
+    paintRegion(cell,()=>{
+      painted.push(cell);
+      cell.style.setProperty('--color',paintColor);
+      const count=painted.length;
+      showPaintNumber(cell,count);
+      if(count<answer){
+        FX.move();
+        return;
+      }
+      painted.forEach((block,index)=>{
+        block.style.setProperty('--color',answer===7?colors[index+1]:colors[answer]);
+        block.style.setProperty('--edge',answer===10?'#ed292f':'#0004');
+      });
+      missingEntry.classList.remove('missing');
+      missingEntry.innerHTML=blocks(answer)+`<b>${answer}</b>`;
+      success(stack,'',answer);
+    },{color:paintColor,enabled:()=>!busy,register});
+  }
+  gestureHint(stack,()=>!busy&&stack,{glow:()=>stack});
+}}
+
+
+
+async function success(slot,line,number,hold=1400){
+  busy=true;
+  const currentRun=run;
+  FX.good(slot);
+  round++;
+  Journey.progress(round,total);
+  const narration=prompt(line);
+  if(number){
+    await wait(350);
+    if(currentRun!==run)return;
+    const reward=document.createElement('div');
+    reward.className='reward';
+    reward.innerHTML=`<img src="${char(number)}" alt="${names[number]}"><strong>${names[number]}!</strong>`;
+    document.body.append(reward);
+    CharacterMotion.pop(reward.querySelector('img'));
+    await Promise.all([narration,wait(1400)]);
+    reward.remove();
+  }else{
+    await Promise.all([narration,wait(hold)]);
+  }
+  if(currentRun===run)question();
+}
+$('home').onclick=()=>{stopSpeech();location.href='../index.html?map=1'};$('sound').textContent=muted?'🔇':'🔊';$('sound').onclick=()=>{muted=!muted;Journey.set('muted',muted);$('sound').textContent=muted?'🔇':'🔊';if(muted)stopSpeech()};$('hintButton').onclick=()=>{if(story||busy)return;speak(round<5?'Look for the part that repeats.':'What number is missing? Color that many blocks.');let b=f.querySelector('.pattern');if(b)b.dataset.hintLevel=Math.min(3,+(b.dataset.hintLevel||0)+1)};opening();
+</script></body></html>
