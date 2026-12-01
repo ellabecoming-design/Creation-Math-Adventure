@@ -28,7 +28,29 @@ const Journey={
     }
     return badge;
   },
-  get(k,d){try{return JSON.parse(localStorage.getItem("creation.v2."+k))??d}catch{return d}},set(k,v){try{localStorage.setItem("creation.v2."+k,JSON.stringify(v))}catch{}},progress(n,max){let el=document.getElementById('progress');el.replaceChildren(...Array.from({length:max},(_,i)=>{let e=document.createElement('i');if(i<n)e.className='done';return e}))},complete(day,again,next){this.set('day'+day+'Complete',true);saveDay(day);let e=document.createElement('section');e.className='journeyComplete';e.innerHTML=`<h1>DAY ${day} COMPLETE!</h1><img class="completionFriend" src="../characters/0${day}.png" alt="Number friend"><nav><button>Play again</button><button>Journey map</button>${next?`<button>Day ${day+1} →</button>`:''}</nav>`;e.querySelector('nav').before(this.badge(day,true,'../'));document.body.append(e);let b=e.querySelectorAll('button');b[0].onclick=()=>{e.remove();again()};b[1].onclick=()=>location.href='../index.html?map=1';if(next)b[2].onclick=next;FX.good(e.querySelector('img'),true,false);speak('Great job! Day '+day+' complete!') }};
+  get(k,d){try{return JSON.parse(localStorage.getItem("creation.v2."+k))??d}catch{return d}},set(k,v){try{localStorage.setItem("creation.v2."+k,JSON.stringify(v))}catch{}},progress(n,max){let el=document.getElementById('progress');el.replaceChildren(...Array.from({length:max},(_,i)=>{let e=document.createElement('i');if(i<n)e.className='done';return e}))},complete(day,again,next){
+    this.set('day'+day+'Complete',true);
+    saveDay(day);
+    const panel=document.createElement('section');
+    panel.className='journeyComplete';
+    panel.dataset.day=day;
+    panel.innerHTML=`<h1>DAY ${day} COMPLETE!</h1><img class="completionFriend" src="../characters/0${day}.png" alt="Number friend"><nav><button class="action-glimmer" aria-label="${L10.tr(next?'Next':'Journey map')}">➜</button></nav>`;
+    panel.querySelector('nav').before(this.badge(day,true,'../'));
+    document.body.append(panel);
+    let advanced=false;
+    const go=()=>{
+      if(advanced||!panel.isConnected)return;
+      advanced=true;
+      panel.remove();
+      if(next)next();
+      else location.href='../index.html?map=1';
+    };
+    panel.querySelector('button').onclick=go;
+    FX.good(panel.querySelector('img'),true,false);
+    Promise.all([speak('Great job! Day '+day+' complete!'),new Promise(resolve=>setTimeout(resolve,3800))]).then(go);
+  }
+};
+
 function randomNumbers(min,max,count){
   const numbers=Array.from({length:max-min+1},(_,i)=>min+i);
   for(let i=numbers.length-1;i>0;i--){
@@ -37,3 +59,20 @@ function randomNumbers(min,max,count){
   }
   return numbers.slice(0,count);
 }
+
+const spokenDigits=['Zero','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten'];
+document.addEventListener('click',event=>{
+  const target=event.target instanceof Element?event.target:null;
+  if(!target||target.closest('[data-own-count]')||typeof speak!=='function')return;
+  const explicit=target.closest('[data-read-number],.paint-ordinal,.light-total,.goal-total,.count-goal-number,.numFriend span,.choice b,.count-pattern b,.number-choices button,.count-choice,.split-label,.split-equation,.split-compare');
+  const marker=explicit??(!target.children.length&&/^\d+$/.test(target.textContent.trim())?target:null);
+  if(!marker)return;
+  const text=marker.dataset.readNumber||marker.textContent.trim();
+  const digits=text.match(/\b\d+\b/g);
+  if(!digits)return;
+  const phrase=text.includes('=')||text.includes('<')||text.includes('>')?
+    text.replace(/\b\d+\b/g,digit=>spokenDigits[Number(digit)]??digit)
+      .replaceAll('+',' plus ').replaceAll('=',' equals ').replaceAll('<',' is less than ').replaceAll('>',' is more than ').trim()
+    :spokenDigits[Number(digits[0])]??digits[0];
+  speak(phrase);
+},true);

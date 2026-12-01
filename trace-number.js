@@ -18,7 +18,7 @@ function traceDayNumber(number, next, cinematic = null) {
   const [title, start] = labels[language] || labels.en;
   const dayLabel = language === 'ko' ? `${number}일째` : language === 'fil' ? `Araw ${number}` : `Day ${number}`;
   const chapter = titleWords[language]?.[number-1] || titleWords.en[number-1];
-  overlay.innerHTML = `<header><h2>${dayLabel} · ${chapter}</h2><p>${title}</p></header><svg viewBox="0 0 100 100" role="img" aria-label="${number}"></svg><button type="button" hidden>${start}</button>`;
+  overlay.innerHTML = `<header><h2>${dayLabel} · ${chapter}</h2><p>${title}</p></header><svg viewBox="0 0 100 100" role="img" aria-label="${number}"></svg><button type="button" hidden aria-label="${start}">➜</button>`;
   setVisualPrompt(overlay.querySelector('header p'),title,0);
   const svg = overlay.querySelector('svg');
   const button = overlay.querySelector('button');
@@ -76,7 +76,7 @@ function traceDayNumber(number, next, cinematic = null) {
     next();
   };
   let lastPoint = null;
-  const tolerance = 12;
+  const tolerance = 17;
   function draw(event) {
     const path = strokes[current];
     const length = path.getTotalLength();
@@ -108,10 +108,10 @@ function traceDayNumber(number, next, cinematic = null) {
     if (current < strokes.length) moveDot();
     else {
       dot.remove();
-      button.hidden = false;
       overlay.classList.add('trace-complete');
-      reading = speak(traceNumberWords[number]);
-      reading.then(() => { if (overlay.isConnected) FX.chime(); });
+      FX.good(svg,true,false);
+      reading = Promise.all([speak(traceNumberWords[number]),new Promise(resolve=>setTimeout(resolve,1050))]);
+      button.onclick();
     }
   }
   svg.onpointerdown = event => {

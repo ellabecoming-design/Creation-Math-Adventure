@@ -1,4 +1,4 @@
-// Demonstrate unfamiliar controls once, then draw attention without a pointer.
+// Demonstrate each new activity step, then draw attention after idle time.
 const seenGestures = new Set();
 let clearGestureHint = () => {};
 
@@ -14,7 +14,7 @@ function rememberGesture(name) {
   catch { /* The current page still remembers the gesture. */ }
 }
 
-function gestureHint(scope, nextAction, {tutorial, glow, tutorialDelay = 1700} = {}) {
+function gestureHint(scope, nextAction, {tutorial, glow} = {}) {
   clearGestureHint();
   if (!scope) return;
 
@@ -23,15 +23,19 @@ function gestureHint(scope, nextAction, {tutorial, glow, tutorialDelay = 1700} =
   const held = new Set();
   let lastMovement = null;
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const shouldDemonstrate = () => tutorial && !gestureSeen(tutorial);
-  const waitTime = () => shouldDemonstrate() ? tutorialDelay : 11000;
+  let demonstrated=false;
+  const shouldDemonstrate = () => tutorial && !demonstrated;
+  const waitTime = () => shouldDemonstrate() ? 0 : 11000;
   let timer, frame, overlay, stop, idleSince;
+  let highlighted = [];
 
   function hide() {
     clearTimeout(timer);
     cancelAnimationFrame(frame);
     overlay?.remove();
     overlay = null;
+    highlighted.forEach(button => button.classList.remove('action-glimmer'));
+    highlighted = [];
   }
 
   function schedule() {
@@ -50,6 +54,11 @@ function gestureHint(scope, nextAction, {tutorial, glow, tutorialDelay = 1700} =
     return {x, y, width, height};
   }
 
+  function demoRetry(){
+    hide();
+    if(scope.isConnected&&!document.hidden&&!held.size)timer=setTimeout(show,180);
+  }
+
   function show(forceDemo = false) {
     if (!scope.isConnected) return stop();
     const remaining = waitTime() - (performance.now() - idleSince);
@@ -58,7 +67,7 @@ function gestureHint(scope, nextAction, {tutorial, glow, tutorialDelay = 1700} =
       return;
     }
     const action = nextAction();
-    if (!action) return schedule();
+    if (!action) { demoRetry(); return; }
     const demo = forceDemo || shouldDemonstrate();
     const mode = action.mode ?? (action.destination ? 'move' : 'tap');
     const started = performance.now();
@@ -70,7 +79,17 @@ function gestureHint(scope, nextAction, {tutorial, glow, tutorialDelay = 1700} =
     overlay.className = demo ? 'gesture-hand' : 'gesture-glow';
     overlay.setAttribute('aria-hidden', 'true');
     if (demo) {
+      const target = targetOf(action);
+      const button = target?.closest('button:not(:disabled)');
+      const candidates = action.points?.length ? action.points :
+        button ? [button] : [...(target?.querySelectorAll('button:not(:disabled)') ?? [])];
+      highlighted = [...new Set(candidates.map(point => point.closest('button:not(:disabled)'))
+        .filter(candidate => candidate && bounds(candidate) && !candidate.classList.contains('action-glimmer')))];
+      for (const candidate of highlighted) {
+        candidate.classList.add('action-glimmer');
+      }
       overlay.innerHTML = '<svg viewBox="0 0 48 52" width="48" height="52" focusable="false"><path d="M21 45c-3-3-6-6-8-10l-5-9a4 4 0 0 1 6-5l5 5V8a4 4 0 1 1 8 0v13a4 4 0 0 1 7 1 4 4 0 0 1 6 2c4 0 5 3 5 6v5c0 5-2 9-5 13H24Z" fill="#fff7da" stroke="#184369" stroke-width="2.5" stroke-linejoin="round"/></svg>';
+      demonstrated=true;
       if (tutorial) rememberGesture(tutorial);
     }
     if (!demo) {
@@ -83,7 +102,7 @@ function gestureHint(scope, nextAction, {tutorial, glow, tutorialDelay = 1700} =
     function update(now) {
       if (!scope.isConnected) return stop();
       const action = nextAction();
-      if (!action || now - started > (demo ? 2700 : 2100)) return schedule();
+      if (!action || now - started > (demo ? Math.max(2700,(action.points?.length??0)*430) : 2100)) return schedule();
       const rect = getBounds(action);
       if (!rect) return schedule();
       if (!demo) {
@@ -92,12 +111,16 @@ function gestureHint(scope, nextAction, {tutorial, glow, tutorialDelay = 1700} =
         overlay.style.width = rect.width + 'px';
         overlay.style.height = rect.height + 'px';
       } else {
-        const phase = ((now - started) % 1300) / 1300;
+        const duration=action.points?.length?Math.max(1300,action.points.length*430):1300;
+        const phase = ((now - started) % duration) / duration;
         const motion = reducedMotion ? 0 : Math.min(1, phase / .78);
         overlay.style.opacity = reducedMotion ? 1 : Math.min(1, (1-phase)*8);
         let x = rect.x + rect.width / 2;
         let y = rect.y + rect.height / 2;
-        if (action.point) {
+        if (action.points?.length) {
+          const point = bounds(action.points[Math.min(action.points.length-1,Math.floor(phase*action.points.length))],true);
+          if(point){x=point.x+point.width/2;y=point.y+point.height/2-8*(1-Math.sin((phase*action.points.length%1)*Math.PI));}
+        } else if (action.point) {
           ({x, y} = action.point(motion));
         } else if (action.mode === 'choose') {
           x = rect.x + rect.width * (.18 + motion * .64);

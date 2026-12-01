@@ -8,7 +8,7 @@ body{margin:0;overflow:hidden;color:#174773}#world{position:fixed;inset:0;backgr
 .given .addend-blank{display:grid;place-items:center;min-width:7vw;color:#517096;font-size:clamp(24px,6vh,56px)}
 .choices.multiple-options button{width:17%;min-width:44px}
 .seven-frame{display:flex;gap:clamp(3px,.65vw,8px);padding:1vh 1vw;border-radius:14px;background:#fff9e5e8}
-.seven-frame i{width:min(5.2vw,6vh);aspect-ratio:1;border:2px dashed #587391;border-radius:6px;background:#fff7}
+.seven-frame button{min-width:30px;padding:0;color:#153d61;font-weight:bold;width:min(5.2vw,6vh);aspect-ratio:1;border:2px dashed #587391;border-radius:6px;background:#fff7}
 .seven-frame .filled,.seven-frame .joined{background:var(--number-color);border:2px solid #17365488;box-shadow:inset 0 -2px 0 #0002}
 .ending{justify-content:flex-end;padding:0 3vw 3vh;background:#12365c}
 .ending-scene{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
@@ -17,8 +17,17 @@ body{margin:0;overflow:hidden;color:#174773}#world{position:fixed;inset:0;backgr
 .ending nav{display:flex;flex-wrap:wrap;gap:1vw;justify-content:center}
 .ending .badgeInfo{color:#174773;background:#fffffff2;border-radius:16px;padding:6px 12px}
 .ending .badgeInfo img{height:min(11vh,72px)}
-</style></head><body><div id="world"><div id="stageTitle">DAY 7 · GOD RESTED</div><header><button id="home">⌂</button><button id="sound">🔊</button><button id="hintButton">?</button><div id="progress"></div></header><div id="prompt"></div><div id="field"></div><button id="skip" hidden>Skip ›</button></div><link rel="stylesheet" href="../game-controls.css"><script src="../game-controls.js"></script><script src="../game-audio.js"></script><script src="../localize.js"></script><script src="../speech.js"></script><script src="../celebrate.js"></script><script src="../journey.js"></script><script src="../prompt-visuals.js"></script><script src="../gesture-hint.js"></script><script src="../trace-number.js"></script><script src="../character-motion.js"></script><script>
-const $=id=>document.getElementById(id),f=$('field'),wait=ms=>new Promise(r=>setTimeout(r,ms)),names=['Zero','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten'],char=n=>'../characters/'+String(n).padStart(2,'0')+'.png',shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};let run=0,busy=false,story=false,hintLine='',muted=Journey.get('muted',false);function prompt(t){setVisualPrompt($('prompt'),t,7);return speak(t)}function img(n){let i=document.createElement('img');i.src=char(n);i.alt=names[n];return i}function labeled(n){let w=document.createElement('div');w.className='numFriend';let label=document.createElement('span');label.textContent=n;w.append(img(n),label);return w}function opening(){run++;stopSpeech();f.replaceChildren();setVisualPrompt($('prompt'),'',7);Journey.progress(0,total);let e=document.createElement('div');e.id='cinematic';e.className='cin7';e.innerHTML=`<div class="oldWorld"></div><div class="newWorld"></div><div class="goldLight"></div><img class="traveler" src="${char(7)}"><div class="cinTitle">DAY 7<br><span>God Rested</span></div><button class="skipScene">Skip ›</button>`;document.body.append(e);let done=false;function next(){if(done)return;done=true;clearTimeout(timer);traceDayNumber(7,()=>{e.remove();tell()},e)}let timer=setTimeout(next,6200);e.querySelector('button').onclick=next}async function tell(){let t=++run;story=true;$('skip').hidden=false;f.replaceChildren();for(let line of ['God finished His work.','On the seventh day, God rested.','God blessed the seventh day.','He made it a special day.']){if(t!==run)return;if(line==='On the seventh day, God rested.')GameAudio.cue('rest');await Promise.all([prompt(line),wait(3300)])}if(t!==run)return;let i=img(7);i.style.height='40vh';f.append(i);await Promise.all([prompt('Here comes Seven!'),wait(1800)]);if(t===run)start()}
+
+.seven-frame .counted-space{background:#e3fbe2;border-style:solid;border-color:#4d8d53}
+.seven-frame button:disabled{opacity:1}
+.ending-complete{justify-content:center}
+.ending-complete h1{margin:0;background:#fff4e8;border:3px solid #654197;color:#58378c;border-radius:20px;padding:7px 16px}
+.ending-medals{position:relative;z-index:2;display:flex;flex-wrap:wrap;justify-content:center;gap:5px;width:min(95%,960px);padding:8px 12px;border-radius:20px;background:#fffa}
+.ending .ending-medals .badgeInfo{padding:3px;margin:0;background:none;border:0;box-shadow:none;flex:0 1 12%}
+.ending .ending-medals .badgeInfo img{width:min(10vw,105px);height:min(17vh,132px);object-fit:contain}
+.ending-complete nav{justify-content:center}
+</style></head><body><div id="world"><div id="stageTitle">DAY 7 · GOD RESTED</div><header><button id="home">⌂</button><button id="sound">🔊</button><button id="hintButton">?</button><div id="progress"></div></header><div id="prompt"></div><div id="field"></div><button id="skip" hidden aria-label="Skip">➜</button></div><link rel="stylesheet" href="../game-controls.css"><script src="../game-controls.js"></script><script src="../game-audio.js"></script><script src="../localize.js"></script><script src="../speech.js"></script><script src="../celebrate.js"></script><script src="../journey.js"></script><script src="../prompt-visuals.js"></script><script src="../gesture-hint.js"></script><script src="../trace-number.js"></script><script src="../character-motion.js"></script><script>
+const $=id=>document.getElementById(id),f=$('field'),wait=ms=>new Promise(r=>setTimeout(r,ms)),names=['Zero','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten'],char=n=>'../characters/'+String(n).padStart(2,'0')+'.png',shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};let run=0,busy=false,story=false,hintLine='',muted=Journey.get('muted',false);function prompt(t){setVisualPrompt($('prompt'),t,7);return speak(t)}function img(n){let i=document.createElement('img');i.src=char(n);i.alt=names[n];return i}function labeled(n){let w=document.createElement('div');w.className='numFriend';let label=document.createElement('span');label.textContent=n;w.append(img(n),label);return w}function opening(){run++;stopSpeech();f.replaceChildren();setVisualPrompt($('prompt'),'',7);Journey.progress(0,total);let e=document.createElement('div');e.id='cinematic';e.className='cin7';e.innerHTML=`<div class="oldWorld"></div><div class="newWorld"></div><div class="goldLight"></div><img class="traveler" src="${char(7)}"><div class="cinTitle">DAY 7<br><span>God Rested</span></div><button class="skipScene" aria-label="Skip">➜</button>`;document.body.append(e);let done=false;function next(){if(done)return;done=true;clearTimeout(timer);traceDayNumber(7,()=>{e.remove();tell()},e)}let timer=setTimeout(next,6200);e.querySelector('button').onclick=next}async function tell(){let t=++run;story=true;$('skip').hidden=false;f.replaceChildren();for(let line of ['God finished His work.','On the seventh day, God rested.','God blessed the seventh day.','He made it a special day.']){if(t!==run)return;if(line==='On the seventh day, God rested.')GameAudio.cue('rest');await Promise.all([prompt(line),wait(3300)])}if(t!==run)return;let i=img(7);i.style.height='40vh';f.append(i);await Promise.all([prompt('Here comes Seven!'),wait(1800)]);if(t===run)start()}
 function action(label,handler){
   const button=document.createElement('button');
   button.type='button';
@@ -69,8 +78,30 @@ function makeSeven(){
   given.className='given';
   const frame=document.createElement('div');
   frame.className='seven-frame';
-  frame.setAttribute('aria-hidden','true');
-  for(let i=0;i<target;i++)frame.append(document.createElement('i'));
+  frame.setAttribute('role','group');
+  frame.setAttribute('aria-label',L10.tr('Count the spaces that are still empty.'));
+  let emptyCount=0;
+  let countQueue=Promise.resolve();
+  for(let i=0;i<target;i++){
+    const cell=document.createElement('button');
+    cell.type='button';
+    cell.dataset.ownCount='';
+    cell.setAttribute('aria-label',L10.tr('Empty space')+' '+(i+1));
+    cell.onclick=()=>{
+      if(busy||cell.classList.contains('filled')||cell.classList.contains('joined'))return;
+      if(cell.classList.contains('counted-space')){
+        const previous=Number(cell.textContent);
+        countQueue=countQueue.then(()=>frame.isConnected&&!busy?speak(names[previous]):null);
+        return;
+      }
+      cell.classList.add('counted-space');
+      const ordinal=++emptyCount;
+      cell.textContent=ordinal;
+      countQueue=countQueue.then(()=>frame.isConnected?speak(names[ordinal]):null);
+      if(![...frame.children].some(space=>!space.disabled&&!space.classList.contains('counted-space')))demonstrateSpaces();
+    };
+    frame.append(cell);
+  }
 
   const choices=document.createElement('div');
   choices.className='choices';
@@ -78,6 +109,12 @@ function makeSeven(){
 
   function render(){
     given.replaceChildren();
+    emptyCount=0;
+    for(const cell of frame.children){
+      cell.className='';
+      cell.disabled=false;
+      cell.textContent='';
+    }
     for(let i=0;i<numberOfAddends;i++){
       if(i)given.append(document.createTextNode(' + '));
       if(i<addends.length)given.append(labeled(addends[i]));
@@ -91,11 +128,13 @@ function makeSeven(){
     const goal=document.createElement('span');
     goal.className='seven-goal';
     goal.textContent=target;
+    goal.dataset.readNumber=target;
     given.append(document.createTextNode(' = '),goal);
     let position=0;
     for(const [index,n] of addends.entries()){
       for(let i=0;i<n;i++){
         const cell=frame.children[position++];
+        cell.disabled=true;
         cell.style.setProperty('--number-color',numberColors[n]);
         cell.className=index===0?'filled':'joined';
       }
@@ -116,7 +155,11 @@ function makeSeven(){
     for(const n of values){
       const button=action('',async()=>{
         if(busy)return;
-        if(!twoBlanks&&n!==missing){FX.bad(button);return}
+        if(!twoBlanks&&n!==missing){
+          countQueue=countQueue.then(()=>frame.isConnected?speak(names[n]):null);
+          FX.bad(button);
+          return;
+        }
         busy=true;
         const currentRun=run;
         const from=button.querySelector('.numFriend').getBoundingClientRect();
@@ -127,23 +170,33 @@ function makeSeven(){
           showChoices();
         }else render();
         const added=[...given.querySelectorAll('.numFriend')].at(-1);
-        await CharacterMotion.hop(added,from);
+        const number=countQueue.then(()=>frame.isConnected?speak(names[n]):null);
+        await Promise.all([CharacterMotion.hop(added,from),number]);
         if(currentRun!==run)return;
         if(twoBlanks){
           busy=false;
           prompt('Find one more friend to make Seven!');
+          demonstrateSpaces();
         }else{
           const seven=await introduceSeven(given);
           if(currentRun===run)completeSeven(seven,addends);
         }
       });
+      button.dataset.ownCount='';
       button.append(labeled(n));
       choices.append(button);
     }
   }
 
+  function demonstrateSpaces(){
+    gestureHint(frame,()=>{
+      if(busy)return null;
+      const spaces=[...frame.querySelectorAll('button:not(:disabled):not(.counted-space)')];
+      return spaces.length?{target:spaces[0],points:spaces}:{target:choices,mode:'choose',points:[...choices.querySelectorAll('button')]};
+    },{tutorial:'count-seven-spaces'});
+  }
   showChoices();
-  gestureHint(frame,()=>!busy&&{target:choices,mode:'choose'},{tutorial:'make-seven'});
+  demonstrateSpaces();
   hintLine='Count the spaces that are still empty.';
   prompt(numberOfAddends===3?'Choose two number friends to make Seven!':'Find a friend to make Seven!');
 }
@@ -193,6 +246,7 @@ async function ending(){
   saveDay(7);
   const panel=document.createElement('section');
   panel.className='ending';
+  panel.dataset.day='7';
   const title=document.createElement('h1');
   panel.append(title);
   document.body.append(panel);
@@ -234,12 +288,23 @@ async function ending(){
     speak('God saw that all He had made was very good. On the seventh day, He rested.'),
     wait(4300)
   ]);
+  title.textContent=L10.tr('Adventure complete! Great job!');
+  const medals=document.createElement('div');
+  medals.className='ending-medals';
+  for(let day=1;day<=7;day++){
+    if(!Journey.get('day'+day+'Complete',false))continue;
+    const medal=Journey.badge(day,true,'../',false);
+    medals.append(medal);
+  }
   const nav=document.createElement('nav');
-  nav.append(
-    action('Play again',()=>{panel.remove();opening()}),
-    action('Journey map',()=>location.href='../index.html?map=1'),
-    action('My Collection',()=>location.href='../index.html?collection=1')
-  );
-  panel.append(Journey.badge(7,true,'../'),nav);
+  const next=action('➜',()=>location.href='../index.html?map=1');
+  next.setAttribute('aria-label',L10.tr('Journey map'));
+  next.classList.add('action-glimmer');
+  nav.append(next);
+  panel.classList.add('ending-complete');
+  panel.append(medals,nav);
+  FX.good(title,true,false);
+  speak('Adventure complete! Great job!');
+
 }
 $('skip').onclick=start;$('home').onclick=()=>{stopSpeech();location.href='../index.html?map=1'};$('sound').textContent=muted?'🔇':'🔊';$('sound').onclick=()=>{muted=!muted;Journey.set('muted',muted);$('sound').textContent=muted?'🔇':'🔊';if(muted)stopSpeech()};$('hintButton').onclick=()=>{if(story||busy)return;speak(hintLine)};opening();</script></body></html>

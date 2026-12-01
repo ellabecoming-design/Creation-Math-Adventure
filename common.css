@@ -70,3 +70,19 @@ html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none}
 [data-prompt-color="purple"]{--prompt-palette:#ede3ff;--prompt-ink:#563a86}
 [data-prompt-color]::before{content:attr(data-prompt-symbol);display:inline-grid;place-items:center;flex:none;vertical-align:middle;min-width:clamp(30px,5.8vh,46px);min-height:clamp(28px,5vh,42px);padding:2px .28em;margin-inline-end:.32em;box-sizing:border-box;border-radius:9px;background:var(--prompt-picture,none) center/contain no-repeat,var(--prompt-palette);color:var(--prompt-ink);font:bold clamp(15px,3.2vh,27px)/1 system-ui,sans-serif;white-space:nowrap;text-shadow:none}
 .picture-goal[data-prompt-color]::before{display:none}
+
+/* Single onward control and visual reward, including above the tracing screen. */
+.fxLayer{z-index:12002!important}
+[data-day="1"]{--day-ink:#a41f35;--day-accent:#ef5264}
+[data-day="2"]{--day-ink:#94450f;--day-accent:#ffab57}
+[data-day="3"]{--day-ink:#664700;--day-accent:#e9bf2c}
+[data-day="4"]{--day-ink:#22562e;--day-accent:#69be73}
+[data-day="5"]{--day-ink:#0e5776;--day-accent:#62cce5}
+[data-day="6"]{--day-ink:#57338a;--day-accent:#a88bdc}
+[data-day="7"]{--day-ink:#593485;--day-accent:#b587dc}
+.journeyComplete[data-day] h1{color:var(--day-ink)!important;background:#fffaf0;border:3px solid var(--day-accent);border-radius:16px;padding:.09em .4em}
+.journeyComplete[data-day] nav button,.ending-complete nav button{color:var(--day-ink)!important;background:#fff3d9!important;border:2px solid var(--day-accent);border-radius:14px;min-width:68px;min-height:49px;font-size:clamp(23px,5vh,42px)!important}
+[data-read-number],.light-total,.goal-total,.paint-ordinal,.count-goal-number,.numFriend span,.count-pattern b,.split-equation,.split-compare{cursor:pointer}
+@keyframes action-glimmer{0%,100%{box-shadow:0 0 0 2px #ffdf7870}50%{box-shadow:0 0 0 4px #fff0a8,0 0 16px 5px #ffe277}}
+.action-glimmer{animation:action-glimmer 1.05s ease-in-out infinite!important}
+@media(prefers-reduced-motion:reduce){.action-glimmer{animation:none!important;outline:3px solid #f4ba3d}}

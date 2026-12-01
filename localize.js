@@ -1,5 +1,6 @@
 (()=>{
-const rows=`Which plant is taller?|어느 식물이 더 높을까?|Aling halaman ang mas mataas?
+const rows=`Adventure complete! Great job!|창조 수학 모험 끝! 정말 잘했어!|Tapos na ang pakikipagsapalaran! Mahusay!
+Which plant is taller?|어느 식물이 더 높을까?|Aling halaman ang mas mataas?
 Tap to build the block ruler.|눌러서 블록 자를 쌓아 봐.|Pindutin upang buuin ang panukat na bloke.
 What number is missing?|어떤 수가 빠졌을까?|Anong numero ang nawawala?
 Check my blocks|블록 확인하기|Suriin ang mga bloke
@@ -243,6 +244,7 @@ if((m=a.match(/^light up (\w+) lights!$/)))return k?`빛 ${count(m[1])} 개를 �
 if((m=a.match(/^build a bridge with (\w+) blocks!$/)))return k?`블록 ${count(m[1])} 개로 다리를 만들어 봐!`:`Gumawa ng tulay gamit ang ${count(m[1])} bloke!`;
 if((m=a.match(/^follow the (\w+) footprints!$/))){let z={rabbit:['토끼','kuneho'],monkey:['원숭이','unggoy'],elephant:['코끼리','elepante'],lion:['사자','leon'],giraffe:['기린','dyirap'],zebra:['얼룩말','sebra']}[m[1]]||[m[1],m[1]];return k?`${z[0]} 발자국을 따라가 봐!`:`Sundan ang mga bakas ng paa ng ${z[1]}!`}
 if((m=a.match(/^(\w+) pairs?!$/)))return k?`${count(m[1])} 쌍!`:`${count(m[1])} pares!`;
+if((m=a.match(/^color (\w+) blocks!$/)))return k?`블록 ${count(m[1])} 개를 칠해 봐!`:`Kulayan ang ${count(m[1])} bloke!`;
 if((m=a.match(/^(\w+) lights in all!$/)))return k?`빛은 모두 ${count(m[1])} 개야!`:`${count(m[1])} ilaw lahat!`;
 if((m=a.match(/^(\w+) spaces, \w+ blocks!$/)))return k?`빈칸 ${count(m[1])} 개, 블록도 ${count(m[1])} 개!`:`${count(m[1])} puwesto, ${count(m[1])} bloke!`;
 if((m=a.match(/^color (\w+) blocks\. check when you are done!$/)))return k?`블록 ${count(m[1])} 개를 칠하고 확인 버튼을 눌러 봐!`:`Kulayan ang ${count(m[1])} bloke. Pindutin ang tsek kapag tapos na!`;

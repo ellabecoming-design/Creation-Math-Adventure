@@ -43,14 +43,16 @@
 .compare-stage{display:grid;place-items:center;width:100%;height:100%;min-height:0}
 .compare-slot.picked{outline:3px solid #d28a23;outline-offset:-2px;background:#fff4b2}
 .compare-slot.paired{background:#e2faf1;border:2px solid #4b9e83;overflow:visible;opacity:1}
-.compare-row:first-child .compare-slot.paired::after{content:"";position:absolute;z-index:2;left:50%;top:100%;height:calc(clamp(8px,2vh,18px) + clamp(10px,3vh,24px) + 6px);border-inline-start:3px solid #39836c;pointer-events:none}
+.compare-row:first-child .compare-slot.paired::after{content:"";position:absolute;z-index:2;left:50%;top:100%;height:calc(clamp(8px,2vh,18px) + clamp(10px,3vh,24px) + 6px);border-inline-start:3px dashed #256e64;transform-origin:top;animation:compare-link .36s ease-out both;pointer-events:none}
 .compare-slot.leftover{outline:3px solid #db9932;background:#fff4b2}
 .compare-answering .compare-row:has(.comparison-choice){outline:2px solid #e2bf75}
 .comparison-choice{position:absolute;inset:0;width:100%;border:0;border-radius:inherit;background:transparent;cursor:pointer;touch-action:manipulation}
 .compare-lesson .compare-row{pointer-events:none}
 .compare-lesson .relation-sign{justify-self:center;padding:3px 20px;background:#e9ffe8;border-radius:10px}
 .compare-lesson .example-answer{outline:3px solid #558e63}
-</style></head><body><div id="world"><div class="scene" id="sea" style="background-image:url(assets/sea.webp)"></div><div class="scene" id="sky" style="background-image:url(assets/sky.webp)"></div><div id="stageTitle">DAY 5 · FISH AND BIRDS</div><header><button id="home">⌂</button><button id="sound">🔊</button><button id="hintButton">?</button><div id="progress"></div></header><div id="prompt"></div><div id="field"></div><button id="skip" hidden>Skip ›</button></div><link rel="stylesheet" href="../game-controls.css"><script src="../game-controls.js"></script><script src="../game-audio.js"></script><script src="../localize.js"></script><script src="../speech.js"></script><script src="../celebrate.js"></script><script src="../journey.js"></script><script src="../paint.js"></script><script src="../prompt-visuals.js"></script><script src="../gesture-hint.js"></script><script src="../trace-number.js"></script><script src="../character-motion.js"></script><script>
+@keyframes compare-link{from{transform:scaleY(0);opacity:.15}to{transform:scaleY(1);opacity:1}}
+@media(prefers-reduced-motion:reduce){.compare-slot.paired::after{animation:none!important}}
+</style></head><body><div id="world"><div class="scene" id="sea" style="background-image:url(assets/sea.webp)"></div><div class="scene" id="sky" style="background-image:url(assets/sky.webp)"></div><div id="stageTitle">DAY 5 · FISH AND BIRDS</div><header><button id="home">⌂</button><button id="sound">🔊</button><button id="hintButton">?</button><div id="progress"></div></header><div id="prompt"></div><div id="field"></div><button id="skip" hidden aria-label="Skip">➜</button></div><link rel="stylesheet" href="../game-controls.css"><script src="../game-controls.js"></script><script src="../game-audio.js"></script><script src="../localize.js"></script><script src="../speech.js"></script><script src="../celebrate.js"></script><script src="../journey.js"></script><script src="../paint.js"></script><script src="../prompt-visuals.js"></script><script src="../gesture-hint.js"></script><script src="../trace-number.js"></script><script src="../character-motion.js"></script><script>
 const $=id=>document.getElementById(id),f=$('field'),wait=ms=>new Promise(r=>setTimeout(r,ms)),char=n=>'../characters/'+String(n).padStart(2,'0')+'.png',names=['Zero','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten'],colors=['','#ed292f','#ff941f','#ffdc24','#65c832','#35c5e5','#5930ad','#a45bc9','#e832b5','#999','#fff'];let muted=Journey.get('muted',false),run=0,round=0,busy=false,story=false,hint=()=>{};const total=8;const rand=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[rand(0,a.length-1)];let deck=[];function makeDeck(){let d=[],used=new Set();for(let i=0;i<4;i++){let bird=i>=2,all=i%2===0,target=rand(...(GameSettings.get('difficulty','normal')==='easy'?[[1,3],[1,3],[2,4],[2,4]]:GameSettings.get('difficulty','normal')==='hard'?[[4,7],[4,7],[6,10],[6,10]]:[[1,4],[2,5],[4,10],[5,8]])[i]),color=pick(["Red","Blue","Yellow","Green"].slice(0,GameSettings.get('difficulty','normal')==='easy'?2:GameSettings.get('difficulty','normal')==='normal'?3:4));d.push({bird,all,target,color})}const modes=['more','less','equal','more'];for(let i=0;i<4;i++){let mode=modes[i],a,b,key;if(i===0){used.add('2:4');d.push({bird:false,pair:Math.random()<.5?[2,4]:[4,2],mode});continue}do{a=rand(1,GameSettings.get('difficulty','normal')==='easy'?5:10);b=mode==='equal'?a:rand(1,GameSettings.get('difficulty','normal')==='easy'?5:10);key=[Math.min(a,b),Math.max(a,b)].join(':')}while((mode!=='equal'&&(a===b||(GameSettings.get('difficulty','normal')==='easy'&&Math.abs(a-b)<2)))||used.has(key));used.add(key);d.push({bird:i%2===1,pair:Math.random()<.5?[a,b]:[b,a],mode})}return d}function scene(s){for(let id of ['sea','sky'])$(id).classList.toggle('on',s===id)}function prompt(t){const heading=$('prompt');heading.classList.remove('picture-goal','compare-prompt');setVisualPrompt(heading,t,5);return speak(t)}function animal(kind){let im=document.createElement('img');im.src='assets/'+kind+'.webp';im.alt=kind;return im}function creature(kind,i,fn){let b=document.createElement('button');b.className='creature';b.style.left='0';b.style.top='0';b.append(animal(kind));b.onclick=()=>fn(b);f.append(b);return b}
 function moveCreatures(buttons, bird){
   const token=run, questionRound=round;
@@ -88,7 +90,7 @@ function moveCreatures(buttons, bird){
   }
   requestAnimationFrame(tick);
 }
-function opening(){$('world').classList.remove('rising');f.classList.remove('rising');run++;stopSpeech();scene('');f.replaceChildren();setVisualPrompt($('prompt'),'',5);Journey.progress(0,total);let e=document.createElement('div');e.id='cinematic';e.className='cin5';e.innerHTML=`<div class="oldWorld"></div><div class="newWorld"></div><div class="goldLight"></div><img class="traveler" src="${char(5)}"><div class="cinTitle">DAY 5<br><span>Fish and Birds</span></div><button class="skipScene">Skip ›</button>`;document.body.append(e);let done=false;function next(){if(done)return;done=true;clearTimeout(timer);traceDayNumber(5,()=>{e.remove();tell()},e)}let timer=setTimeout(next,6200);e.querySelector('button').onclick=next}function storyAnimals(sceneName){
+function opening(){$('world').classList.remove('rising');f.classList.remove('rising');run++;stopSpeech();scene('');f.replaceChildren();setVisualPrompt($('prompt'),'',5);Journey.progress(0,total);let e=document.createElement('div');e.id='cinematic';e.className='cin5';e.innerHTML=`<div class="oldWorld"></div><div class="newWorld"></div><div class="goldLight"></div><img class="traveler" src="${char(5)}"><div class="cinTitle">DAY 5<br><span>Fish and Birds</span></div><button class="skipScene" aria-label="Skip">➜</button>`;document.body.append(e);let done=false;function next(){if(done)return;done=true;clearTimeout(timer);traceDayNumber(5,()=>{e.remove();tell()},e)}let timer=setTimeout(next,6200);e.querySelector('button').onclick=next}function storyAnimals(sceneName){
   const birds=sceneName==='sky';
   const lanes=birds?[11,24,38,15,47,29]:[15,35,61,26,51,70];
   const shades=['Red','Blue','Yellow','Green'];
@@ -131,6 +133,7 @@ function showAnimalGoal(line, target, kind, neutral){
 
 function animalCounter(target, slots, quiet) {
   let count=0;
+  let narration=Promise.resolve();
   const currentRun=run;
   return button=>{
     const slot=slots[count++];
@@ -138,7 +141,10 @@ function animalCounter(target, slots, quiet) {
     slot.classList.add('done');
     showPaintNumber(button,count);
     FX.move();
-    const narration=quiet?Promise.resolve():speak(names[count]);
+    if(!quiet){
+      const number=count;
+      narration=narration.then(()=>run===currentRun?speak(names[number]):null);
+    }
     if(count===target){
       busy=true;
       Promise.all([narration,wait(520)]).then(()=>{if(run===currentRun)success(button,[target],'')});
@@ -161,7 +167,7 @@ function rubAnimal(button, complete, register) {
   const original=art.getContext('2d',{willReadFrequently:true});
   const brush=mask.getContext('2d',{willReadFrequently:true});
   const subject=[];
-  let ready=false, counted=false, keyboardRow=0;
+  let ready=false, counted=false, keyboardRow=0, taps=0;
 
   function loadArt(){
     if(ready||!picture.naturalWidth)return;
@@ -219,9 +225,21 @@ function rubAnimal(button, complete, register) {
     }
   }
 
+  function tapPaint(){
+    if(!ready||busy||counted)return;
+    if(++taps<3){
+      view.globalAlpha=taps/3;
+      view.drawImage(art,0,0);
+      view.globalAlpha=1;
+      return;
+    }
+    counted=true;
+    view.drawImage(art,0,0);
+    complete();
+  }
   register(button,(from,to)=>{
     if(ready&&!busy&&!counted)paint(localPoint(from),localPoint(to));
-  });
+  },tapPaint);
   button.onkeydown=event=>{
     if((event.key!==' '&&event.key!=='Enter')||!ready||busy||counted)return;
     event.preventDefault();
@@ -230,7 +248,7 @@ function rubAnimal(button, complete, register) {
     paint({x:0,y},{x:width,y});
   };
 }
-function paintGame(){let {bird,target}=deck[round],base=bird?'bird':'fish';scene(bird?'sky':'sea');const slots=showAnimalGoal(`Color ${names[target].toLowerCase()} ${bird?(target===1?'bird':'birds'):'fish'}!`,target,base+'Red',true);let grid=document.createElement('div');grid.className='paintGrid';let amount=target+2,cols=Math.min(5,Math.ceil(amount/2));grid.style.setProperty('--cols',cols);grid.style.setProperty('--rows',Math.ceil(amount/cols));f.append(grid);const addAnimal=animalCounter(target,slots,true);
+function paintGame(){let {bird,target}=deck[round],base=bird?'bird':'fish';scene(bird?'sky':'sea');const slots=showAnimalGoal(`Color ${names[target].toLowerCase()} ${bird?(target===1?'bird':'birds'):'fish'}!`,target,base+'Red',true);let grid=document.createElement('div');grid.className='paintGrid';let amount=target,cols=Math.min(5,Math.ceil(amount/2));grid.style.setProperty('--cols',cols);grid.style.setProperty('--rows',Math.ceil(amount/cols));f.append(grid);const addAnimal=animalCounter(target,slots,true);
 const register=paintAcross(grid);
 for(let i=0;i<amount;i++){
   const button=document.createElement('button');
@@ -317,13 +335,6 @@ function markPair(first,second){
   }
 }
 
-// Once paired, the two animals occupy the same column.
-function alignPairs(row,matched){
-  const slots=[...row.querySelectorAll('.compare-slot')];
-  const ordered=[...matched,...slots.filter(slot=>!matched.includes(slot))];
-  ordered.forEach((slot,column)=>{slot.style.gridRow=1;slot.style.gridColumn=column+1});
-}
-
 async function teachComparison(stage,base,mode,reversed){
   const counts=mode==='equal'?[2,2]:reversed?[3,1]:[1,3];
   const {board,rows}=comparisonBoard(base,counts);
@@ -379,10 +390,7 @@ async function compareGame(){
   const {board,rows}=comparisonBoard(base,pair);
   stage.replaceChildren(board);
   prompt('Match one animal in each group.');
-  const matched=[[],[]];
-  let selected=null;
   let equalChoice=null;
-  const canAnswer=()=>matched[0].length===Math.min(...pair);
   const ask=()=>{
     board.classList.add('compare-answering');
     prompt(label);
@@ -413,37 +421,24 @@ async function compareGame(){
     if(!valid){FX.bad(answer.parentElement);return}
     success(answer.parentElement,pair,`${names[pair[0]]} is ${pair[0]>pair[1]?'more':'less'} than ${names[pair[1]]}.`);
   }
-  rows.forEach(({fish},row)=>fish.forEach(cell=>{
-    cell.setAttribute('aria-pressed','false');
-    cell.onclick=()=>{
-      if(busy||cell.disabled||canAnswer())return;
-      if(!selected||selected.row===row){
-        selected?.cell.classList.remove('picked');
-        selected?.cell.setAttribute('aria-pressed','false');
-        if(selected?.cell===cell){selected=null;return}
-        selected={row,cell};
-        cell.classList.add('picked');
-        cell.setAttribute('aria-pressed','true');
-        return;
-      }
-      matched[selected.row].push(selected.cell);
-      matched[row].push(cell);
-      markPair(selected.cell,cell);
-      rows.forEach(({row},i)=>alignPairs(row,matched[i]));
-      selected=null;
-      FX.move();
-      if(canAnswer())ask();
-    };
-  }));
-  const nextArea=()=>selected?rows[1-selected.row].row:rows[0].row;
-  hint=()=>{
-    showHintElement(equalChoice??(canAnswer()?board:nextArea()));
-  };
-  gestureHint(board,()=>{
-    if(busy)return null;
-    if(equalChoice)return equalChoice;
-    return {target:canAnswer()?board:nextArea(),mode:'choose'};
-  },{tutorial:'match-comparison-pairs'});
+  busy=true;
+  rows.forEach(({fish})=>fish.forEach(cell=>{cell.disabled=true}));
+  await wait(500);
+  for(let i=0;i<Math.min(...pair);i++){
+    if(!board.isConnected)return;
+    markPair(rows[0].fish[i],rows[1].fish[i]);
+    FX.move();
+    await wait(500);
+  }
+  if(!board.isConnected)return;
+  rows.forEach(({fish})=>fish.slice(Math.min(...pair)).forEach(cell=>cell.classList.add('leftover')));
+  await wait(1900);
+  if(!board.isConnected)return;
+  busy=false;
+  ask();
+  hint=()=>showHintElement(equalChoice??board);
+  gestureHint(board,()=>!busy&&(equalChoice||{target:board,mode:'choose',points:[...board.querySelectorAll('.comparison-choice')]}),{tutorial:'compare-answer-'+round});
+
 }
 async function success(b,ns,line){busy=true;let t=run;FX.good(b,true);await wait(350);if(t!==run)return;let r=document.createElement('div');r.className='reward';ns.forEach((n,i)=>{if(i){let s=document.createElement('strong');s.textContent=ns[0]===n?'=':ns[0]>n?'>':'<';r.append(s)}let im=document.createElement('img');im.src=char(n);im.alt=names[n];r.append(im)});document.body.append(r);
   [...r.querySelectorAll('img')].forEach((friend,index)=>CharacterMotion.pop(friend,index*95));

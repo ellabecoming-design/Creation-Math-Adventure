@@ -24,7 +24,7 @@ main:has(#field[data-activity="count"]) #friends{top:53%!important;bottom:13%!im
 #friends .count-choice{box-sizing:border-box;width:clamp(58px,16vw,146px);height:100%;padding:4px 8px;background:#fff9e3;color:#174773;display:grid;grid-template-rows:minmax(0,1fr) auto;justify-items:center;align-items:center;font-size:clamp(22px,7vh,50px)!important;line-height:1!important}
 .count-choice img{width:100%;height:100%;min-height:0;pointer-events:none}
 .count-goal-number{display:inline-grid;place-items:center;padding:.03em .33em;border-radius:.2em;color:#193d60;background:#fff5c2;font-size:1.18em;text-shadow:none}
-</style><link rel="stylesheet" href="../common.css"><style>.hintGlow{animation:hintPulse .6s ease-in-out 4!important;outline:4px solid #ffe44c!important;border-radius:24px;filter:drop-shadow(0 0 14px gold)!important}@keyframes hintPulse{50%{scale:1.09}}.toolBtn{position:absolute;top:2%;z-index:20;border:0;border-radius:50%;background:#fff;color:#174773;width:48px;height:48px;font:bold 25px system-ui;box-shadow:0 3px 8px #0003}#homeQuick{left:2%}#hintQuick{right:2%}.storyStart{font:inherit;color:white;background:#294a72;border:2px solid #ffffff88;border-radius:24px;padding:12px 24px}.story:after{content:'';position:absolute;inset:0;pointer-events:none;z-index:0;background:#07132c;opacity:0;transition:opacity 1.4s ease-in-out}.story[data-focus="dark"]:after{opacity:.32}.story[data-focus="day"]:after{background:linear-gradient(90deg,#07132c 0%,transparent 65%);opacity:.65}.story[data-focus="night"]:after{background:linear-gradient(90deg,transparent 15%,#07132c 65%);opacity:.85}.story header{z-index:4}.story #progress,.story #hintQuick{visibility:hidden}</style><main><button id="storySkip" type="button" aria-label="Skip story">Skip ›</button><button class="toolBtn" id="homeQuick" aria-label="Home">⌂</button><button class="toolBtn" id="hintQuick" aria-label="Hint">?</button><style>#sound{left:calc(2% + 56px)}</style><div id="stageTitle">DAY 1 · LIGHT AND DARKNESS</div><div id="bright"></div><header><small id="chapter"></small><div id="mission"></div></header><button id="sound" aria-label="Sound">🔊</button><div id="field"></div><div id="friends"></div><div id="progress"></div><div id="note"></div></main><style>#storySkip{position:absolute;right:2%;bottom:2%;z-index:30;min-width:76px;min-height:44px;padding:8px 14px;border:0;border-radius:12px;background:rgba(10,24,45,.26);color:rgba(255,255,255,.85);font:600 14px system-ui;box-shadow:none;display:none;touch-action:manipulation}main.story #storySkip,main.storyBridge #storySkip{display:block}#storySkip:focus-visible{outline:2px solid white}</style><link rel="stylesheet" href="../game-controls.css"><script src="../game-controls.js"></script><script src="../game-audio.js"></script><script src="../localize.js"></script><script src="../math.js"></script><script src="../speech.js"></script><script src="../drag.js"></script><script src="../celebrate.js"></script><script src="../journey.js"></script><script src="../sizes.js"></script><script src="../paint.js"></script><script src="../prompt-visuals.js"></script><script src="../gesture-hint.js"></script><script src="../trace-number.js"></script><script src="../character-motion.js"></script><script>
+</style><link rel="stylesheet" href="../common.css"><style>.hintGlow{animation:hintPulse .6s ease-in-out 4!important;outline:4px solid #ffe44c!important;border-radius:24px;filter:drop-shadow(0 0 14px gold)!important}@keyframes hintPulse{50%{scale:1.09}}.toolBtn{position:absolute;top:2%;z-index:20;border:0;border-radius:50%;background:#fff;color:#174773;width:48px;height:48px;font:bold 25px system-ui;box-shadow:0 3px 8px #0003}#homeQuick{left:2%}#hintQuick{right:2%}.storyStart{font:inherit;color:white;background:#294a72;border:2px solid #ffffff88;border-radius:24px;padding:12px 24px}.story:after{content:'';position:absolute;inset:0;pointer-events:none;z-index:0;background:#07132c;opacity:0;transition:opacity 1.4s ease-in-out}.story[data-focus="dark"]:after{opacity:.32}.story[data-focus="day"]:after{background:linear-gradient(90deg,#07132c 0%,transparent 65%);opacity:.65}.story[data-focus="night"]:after{background:linear-gradient(90deg,transparent 15%,#07132c 65%);opacity:.85}.story header{z-index:4}.story #progress,.story #hintQuick{visibility:hidden}</style><main><button id="storySkip" type="button" aria-label="Skip story">➜</button><button class="toolBtn" id="homeQuick" aria-label="Home">⌂</button><button class="toolBtn" id="hintQuick" aria-label="Hint">?</button><style>#sound{left:calc(2% + 56px)}</style><div id="stageTitle">DAY 1 · LIGHT AND DARKNESS</div><div id="bright"></div><header><small id="chapter"></small><div id="mission"></div></header><button id="sound" aria-label="Sound">🔊</button><div id="field"></div><div id="friends"></div><div id="progress"></div><div id="note"></div></main><style>#storySkip{position:absolute;right:2%;bottom:2%;z-index:30;min-width:76px;min-height:44px;padding:8px 14px;border:0;border-radius:12px;background:rgba(10,24,45,.26);color:rgba(255,255,255,.85);font:600 14px system-ui;box-shadow:none;display:none;touch-action:manipulation}main.story #storySkip,main.storyBridge #storySkip{display:block}#storySkip:focus-visible{outline:2px solid white}</style><link rel="stylesheet" href="../game-controls.css"><script src="../game-controls.js"></script><script src="../game-audio.js"></script><script src="../localize.js"></script><script src="../math.js"></script><script src="../speech.js"></script><script src="../drag.js"></script><script src="../celebrate.js"></script><script src="../journey.js"></script><script src="../sizes.js"></script><script src="../paint.js"></script><script src="../prompt-visuals.js"></script><script src="../gesture-hint.js"></script><script src="../trace-number.js"></script><script src="../character-motion.js"></script><script>
 const $=id=>document.getElementById(id),field=$('field'),friends=$('friends');const names=['Zero','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten'];const char=n=>`../characters/${String(n).padStart(2,'0')}.png`;let muted=Journey.get("muted",false),step=0,busy=false,instruction='',audio;const wait=ms=>new Promise(r=>setTimeout(r,ms));function say(s){let changed=instruction!==s;instruction=s;setVisualPrompt($('mission'),s,1);if(changed)speak(s)}function tone(f=660){if(muted)return;try{audio ||=new (window.AudioContext||window.webkitAudioContext)();audio.resume();let o=audio.createOscillator(),g=audio.createGain();o.frequency.value=f;g.gain.setValueAtTime(.09,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.2);o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+.22)}catch{}}function burst(e){let r=e.getBoundingClientRect();for(let i=0;i<14;i++){let p=document.createElement('i');p.className='spark';p.style.left=r.x+r.width/2+'px';p.style.top=r.y+r.height/2+'px';p.style.setProperty('--x',Math.cos(i*2.4)*70+'px');p.style.setProperty('--y',Math.sin(i*2.4)*70+'px');document.body.append(p);setTimeout(()=>p.remove(),750)}}function img(parent,src,cls,label,fn){let e=document.createElement('img');e.src=src;e.className=cls;e.alt=label;e.draggable=false;if(fn){e.tabIndex=0;e.setAttribute('role','button');e.onclick=()=>fn(e);e.onkeydown=k=>{if(k.key==='Enter'||k.key===' '){k.preventDefault();fn(e)}}}parent.append(e);if(fn&&cls==='friend'&&$('chapter').textContent===L10.tr('FIND THE NUMBER FRIEND'))enableDrag(e,()=>[field],()=>fn(e),()=>!busy);return e}function chapter(t){$('chapter').textContent=t;$('note').textContent='';$('progress').replaceChildren(...Array.from({length:5},(_,i)=>{let e=document.createElement('i');if(i<step)e.className='done';return e}));$('bright').style.opacity=String(Math.min(1,step/5))}function clear(){clearGestureHint();delete field.dataset.activity;field.replaceChildren();friends.replaceChildren();busy=false}function orb(parent,lit,fn){let e=img(parent,'assets/light_orb.png','orb'+(lit?' lit':''),'Light',fn);if(!lit)paintRegion(e,fn,{orb:true,enabled:()=>!busy});return e}function showCount(n) {
   let counter = friends.querySelector('.light-count');
   if (!counter) {
@@ -84,6 +84,7 @@ function match(round){
   tray.style.setProperty('--columns',Math.min(5,target));
   field.append(tray);
   let counted=0;
+  let reading=Promise.resolve();
   for(let i=0;i<target;i++){
     const cell=document.createElement('button');
     cell.type='button';
@@ -97,8 +98,9 @@ function match(round){
       cell.setAttribute('aria-pressed','true');
       tone(550);
       counted++;
-      if(counted===target)say(`${names[target]} lights in all!`);
-      else speak(names[counted]);
+      const number=counted;
+      reading=reading.then(()=>tray.isConnected?speak(names[number]):null);
+      if(counted===target)guideCount();
     };
     tray.append(cell);
   }
@@ -124,7 +126,9 @@ function match(round){
       busy=true;
       button.classList.add('correct');
       FX.good(button);
-      await Promise.all([speak(`${names[target]} lights in all!`),wait(1200)]);
+      await Promise.all([reading,wait(1200)]);
+      if(!tray.isConnected)return;
+      await speak(`${names[target]} lights in all!`);
       step++;
       $('bright').style.opacity=String(step/5);
       if(round<1)match(round+1);
@@ -133,11 +137,14 @@ function match(round){
     button.onclick=choose;
     enableDrag(button,()=>[tray],choose,()=>!busy);
   }
-  gestureHint(field,()=>{
-    if(busy)return null;
-    const light=tray.querySelector('.count-light:not(.counted)');
-    return light?{target:light,mode:'tap'}:{target:friends,mode:'choose'};
-  },{tutorial:'count-lights',tutorialDelay:1700,glow:action=>action.target===friends?friends:tray});
+  function guideCount(){
+    gestureHint(field,()=>{
+      if(busy)return null;
+      const light=tray.querySelector('.count-light:not(.counted)');
+      return light?{target:light,mode:'tap'}:{target:friends,mode:'choose',points:[...friends.querySelectorAll('button')]};
+    },{tutorial:'count-lights',glow:action=>action.target===friends?friends:tray});
+  }
+  guideCount();
 }function apply(round){clear();field.dataset.activity='rub';chapter('MAKE THE LIGHTS');let t=applyTargets[round],n=0;const target=img(friends,char(t),'friend count-target',names[t],()=>speak(instruction));target.title=String(t);activityPrompt(`Light up ${names[t]} lights!`,t);for(let i=0;i<Math.max(t, GameSettings.get('difficulty','normal')==='easy'?3:5);i++)orb(field,false,async e=>{if(busy||e.classList.contains('lit'))return;busy=true;e.classList.add('lit');rememberGesture('rub');burst(e);tone();n++;const counting=showCount(n);$('bright').style.opacity=String(Math.min(1,(step+n/t)/5));if(n===t){await Promise.all([counting,wait(1250)]);step++;if(round<1)apply(round+1);else finish()}else busy=false});gestureHint(field,()=>!busy&&{target:field.querySelector('.orb:not(.lit)'),mode:'rub'},{tutorial:'light-target-rub'})}function finish(){clear();chapter('DAY 1 COMPLETE');$('bright').style.opacity=1;Journey.progress(5,5);setVisualPrompt($('mission'),'',1);Journey.complete(1,intro,()=>{stopSpeech();creationTransition()})}$('sound').onclick=()=>{muted=!muted;Journey.set("muted",muted);$('sound').textContent=muted?'🔇':'🔊';if(muted)stopSpeech();else if(!storyPlaying)speak(instruction)};$('homeQuick').onclick=()=>{stopSpeech();location.href='../index.html?map=1'};function countedLightsComplete(){return !field.querySelector('.count-light:not(.counted)')}
 $('hintQuick').onclick=()=>{if(storyPlaying)return;if(field.dataset.activity==='count'){showHint(countedLightsComplete()?'.count-choice':'.count-tray');return}showHint('.orb:not(.lit)')};
 </script><script src="../cinematic.js"></script><script>intro();</script></html>
