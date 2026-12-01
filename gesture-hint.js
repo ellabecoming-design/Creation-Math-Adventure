@@ -14,7 +14,7 @@ function rememberGesture(name) {
   catch { /* The current page still remembers the gesture. */ }
 }
 
-function gestureHint(scope, nextAction, {tutorial, glow} = {}) {
+function gestureHint(scope, nextAction, {tutorial, glow, tutorialDelay = 1700} = {}) {
   clearGestureHint();
   if (!scope) return;
 
@@ -24,7 +24,7 @@ function gestureHint(scope, nextAction, {tutorial, glow} = {}) {
   let lastMovement = null;
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const shouldDemonstrate = () => tutorial && !gestureSeen(tutorial);
-  const waitTime = () => shouldDemonstrate() ? 6500 : 11000;
+  const waitTime = () => shouldDemonstrate() ? tutorialDelay : 11000;
   let timer, frame, overlay, stop, idleSince;
 
   function hide() {
@@ -37,7 +37,7 @@ function gestureHint(scope, nextAction, {tutorial, glow} = {}) {
   function schedule() {
     hide();
     if (!scope.isConnected) return stop();
-    if (!document.hidden) {
+    if (!document.hidden && held.size === 0) {
       idleSince = performance.now();
       timer = setTimeout(show, waitTime());
     }
@@ -50,16 +50,17 @@ function gestureHint(scope, nextAction, {tutorial, glow} = {}) {
     return {x, y, width, height};
   }
 
-  function show() {
+  function show(forceDemo = false) {
     if (!scope.isConnected) return stop();
     const remaining = waitTime() - (performance.now() - idleSince);
-    if (remaining > 1) {
+    if (!forceDemo && remaining > 1) {
       timer = setTimeout(show, remaining);
       return;
     }
     const action = nextAction();
     if (!action) return schedule();
-    const demo = shouldDemonstrate();
+    const demo = forceDemo || shouldDemonstrate();
+    const mode = action.mode ?? (action.destination ? 'move' : 'tap');
     const started = performance.now();
     const targetOf = value => value instanceof Element ? value : value.target;
     const getBounds = value => bounds(demo ? targetOf(value) : glow ? glow(value) : targetOf(value));
@@ -69,8 +70,14 @@ function gestureHint(scope, nextAction, {tutorial, glow} = {}) {
     overlay.className = demo ? 'gesture-hand' : 'gesture-glow';
     overlay.setAttribute('aria-hidden', 'true');
     if (demo) {
-      overlay.textContent = '👆';
-      rememberGesture(tutorial);
+      overlay.innerHTML = '<svg viewBox="0 0 48 52" width="48" height="52" focusable="false"><path d="M21 45c-3-3-6-6-8-10l-5-9a4 4 0 0 1 6-5l5 5V8a4 4 0 1 1 8 0v13a4 4 0 0 1 7 1 4 4 0 0 1 6 2c4 0 5 3 5 6v5c0 5-2 9-5 13H24Z" fill="#fff7da" stroke="#184369" stroke-width="2.5" stroke-linejoin="round"/></svg>';
+      if (tutorial) rememberGesture(tutorial);
+    }
+    if (!demo) {
+      const symbol = document.createElement('span');
+      symbol.className = 'gesture-action-symbol';
+      symbol.textContent = {rub:'✋ ↔',move:'↔',trace:'✎',count:'☝',tap:'☝',choose:'☝'}[mode] ?? '☝';
+      overlay.append(symbol);
     }
     document.body.append(overlay);
     function update(now) {
@@ -85,11 +92,19 @@ function gestureHint(scope, nextAction, {tutorial, glow} = {}) {
         overlay.style.width = rect.width + 'px';
         overlay.style.height = rect.height + 'px';
       } else {
-        const motion = reducedMotion ? 0 : (1 - Math.cos((now - started) / 900 * Math.PI * 2)) / 2;
+        const phase = ((now - started) % 1300) / 1300;
+        const motion = reducedMotion ? 0 : Math.min(1, phase / .78);
+        overlay.style.opacity = reducedMotion ? 1 : Math.min(1, (1-phase)*8);
         let x = rect.x + rect.width / 2;
         let y = rect.y + rect.height / 2;
         if (action.point) {
           ({x, y} = action.point(motion));
+        } else if (action.mode === 'choose') {
+          x = rect.x + rect.width * (.18 + motion * .64);
+          y = rect.y + Math.min(rect.height * .15, 15);
+        } else if (action.mode === 'count') {
+          x = rect.x + rect.width * .5;
+          y = rect.y + rect.height * (1 - .23 * Math.floor(motion * 3));
         } else if (action.mode === 'rub' && !reducedMotion) {
           const phase = (now - started) / 1150 * Math.PI * 2;
           x += Math.sin(phase) * Math.min(rect.width * .35, 65);
@@ -101,9 +116,9 @@ function gestureHint(scope, nextAction, {tutorial, glow} = {}) {
             y += (end.y + end.height / 2 - y) * motion;
           }
         } else {
-          y -= motion * 10;
+          y -= (1 - Math.sin(motion * Math.PI)) * 14;
         }
-        overlay.style.left = x + 'px';
+        overlay.style.left = (x + 5) + 'px';
         overlay.style.top = y + 'px';
       }
       frame = requestAnimationFrame(update);
@@ -132,4 +147,8 @@ function gestureHint(scope, nextAction, {tutorial, glow} = {}) {
   window.addEventListener('blur', scheduleAfterInput, {signal: listeners.signal});
   function scheduleAfterInput() { held.clear(); schedule(); }
   schedule();
+  return () => {
+    hide();
+    show(true);
+  };
 }

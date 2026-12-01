@@ -1,5 +1,15 @@
 (()=>{
-const rows=`Touch where you want the blocks to go.|블록을 옮길 곳을 눌러 봐.|Pindutin kung saan mo gustong ilipat ang mga bloke.
+const rows=`Which plant is taller?|어느 식물이 더 높을까?|Aling halaman ang mas mataas?
+Tap to build the block ruler.|눌러서 블록 자를 쌓아 봐.|Pindutin upang buuin ang panukat na bloke.
+What number is missing?|어떤 수가 빠졌을까?|Anong numero ang nawawala?
+Check my blocks|블록 확인하기|Suriin ang mga bloke
+A few more blocks!|블록이 조금 더 필요해!|Kailangan pa ng ilang bloke!
+Too many. Let’s try again.|블록이 너무 많아. 다시 해 보자.|Sobra ang mga bloke. Subukan ulit natin.
+None left. The groups are the same!|하나도 안 남았어. 두 모둠의 수가 같아!|Walang natira. Magkapareho ang dami!
+This group has more. Look at the animals left over!|이쪽이 더 많아. 짝 없이 남은 동물을 봐!|Mas marami sa grupong ito. Tingnan ang mga natira!
+The other group has fewer.|다른 쪽이 더 적어.|Mas kaunti sa kabilang grupo.
+Tap each empty space to add one block.|빈칸을 하나씩 눌러 블록을 놓아 봐.|Pindutin ang bawat bakanteng puwesto para maglagay ng isang bloke.
+Touch where you want the blocks to go.|블록을 옮길 곳을 눌러 봐.|Pindutin kung saan mo gustong ilipat ang mga bloke.
 The sky and the water have the same number of blocks.|하늘과 물에 있는 블록 수가 같아요.|Pareho ang bilang ng mga bloke sa langit at sa tubig.
 The sky has more blocks.|하늘에 블록이 더 많아요.|Mas maraming bloke sa langit.
 The water has more blocks.|물에 블록이 더 많아요.|Mas maraming bloke sa tubig.
@@ -162,6 +172,7 @@ God made birds to fly in the sky.|하나님은 하늘을 나는 새들도 만드
 God blessed them. God saw that it was good.|하나님은 생물들을 복 주셨어요. 하나님이 보시기에 좋았어요.|Binasbasan sila ng Diyos. Nakita Niyang mabuti ito.
 This was the fifth day.|다섯째 날이었어요.|Ito ang ikalimang araw.
 Here comes Five!|숫자 친구 5가 왔어!|Nandito na si Five!
+Same amount|같아요|Magkapareho ang dami
 Are the groups the same?|두 모둠의 수가 같을까?|Magkapareho ba ang dami sa dalawang grupo?
 Count slowly. Look at the color and number in the question.|색깔과 숫자를 보고 천천히 세어 봐.|Tingnan ang kulay at bilang. Magbilang nang dahan-dahan.
 Match one animal in each group.|두 모둠에서 하나씩 짝을 지어 봐.|Itapat ang tig-isang hayop mula sa bawat grupo.
@@ -232,6 +243,9 @@ if((m=a.match(/^light up (\w+) lights!$/)))return k?`빛 ${count(m[1])} 개를 �
 if((m=a.match(/^build a bridge with (\w+) blocks!$/)))return k?`블록 ${count(m[1])} 개로 다리를 만들어 봐!`:`Gumawa ng tulay gamit ang ${count(m[1])} bloke!`;
 if((m=a.match(/^follow the (\w+) footprints!$/))){let z={rabbit:['토끼','kuneho'],monkey:['원숭이','unggoy'],elephant:['코끼리','elepante'],lion:['사자','leon'],giraffe:['기린','dyirap'],zebra:['얼룩말','sebra']}[m[1]]||[m[1],m[1]];return k?`${z[0]} 발자국을 따라가 봐!`:`Sundan ang mga bakas ng paa ng ${z[1]}!`}
 if((m=a.match(/^(\w+) pairs?!$/)))return k?`${count(m[1])} 쌍!`:`${count(m[1])} pares!`;
+if((m=a.match(/^(\w+) lights in all!$/)))return k?`빛은 모두 ${count(m[1])} 개야!`:`${count(m[1])} ilaw lahat!`;
+if((m=a.match(/^(\w+) spaces, \w+ blocks!$/)))return k?`빈칸 ${count(m[1])} 개, 블록도 ${count(m[1])} 개!`:`${count(m[1])} puwesto, ${count(m[1])} bloke!`;
+if((m=a.match(/^color (\w+) blocks\. check when you are done!$/)))return k?`블록 ${count(m[1])} 개를 칠하고 확인 버튼을 눌러 봐!`:`Kulayan ang ${count(m[1])} bloke. Pindutin ang tsek kapag tapos na!`;
 if((m=a.match(/^(\w+) blocks tall!$/)))return k?`블록 ${count(m[1])} 개 높이야!`:`${count(m[1])} bloke ang taas!`;
 if((m=a.match(/^which group has (fewer|more) (fish|birds)\?$/)))return k?`${m[2]==='fish'?'물고기':'새'}가 더 ${m[1]==='more'?'많은':'적은'} 쪽은 어디일까?`:`Aling grupo ang may mas ${m[1]==='more'?'maraming':'kaunting'} ${m[2]==='fish'?'isda':'ibon'}?`;
 if((m=a.match(/^(\w+) splits into (\w+) and (\w+)!$/)))return k?`${num(m[1])}을 ${num(m[2])}과 ${num(m[3])}으로 나눴어!`:`Ang ${num(m[1])} ay nahati sa ${num(m[2])} at ${num(m[3])}!`;

@@ -19,6 +19,7 @@ function traceDayNumber(number, next, cinematic = null) {
   const dayLabel = language === 'ko' ? `${number}일째` : language === 'fil' ? `Araw ${number}` : `Day ${number}`;
   const chapter = titleWords[language]?.[number-1] || titleWords.en[number-1];
   overlay.innerHTML = `<header><h2>${dayLabel} · ${chapter}</h2><p>${title}</p></header><svg viewBox="0 0 100 100" role="img" aria-label="${number}"></svg><button type="button" hidden>${start}</button>`;
+  setVisualPrompt(overlay.querySelector('header p'),title,0);
   const svg = overlay.querySelector('svg');
   const button = overlay.querySelector('button');
   const strokes = numberStrokes[number].map(d => {
@@ -57,6 +58,7 @@ function traceDayNumber(number, next, cinematic = null) {
     const stroke = strokes[current];
     return {
       target: svg,
+      mode: 'trace',
       point: progress => {
         const point = stroke.getPointAtLength(Math.min(stroke.getTotalLength(), distance + progress * 32));
         const position = new DOMPoint(point.x, point.y).matrixTransform(svg.getScreenCTM());
