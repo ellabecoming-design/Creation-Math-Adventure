@@ -1,5 +1,11 @@
 (()=>{
-const rows=`Adventure complete! Great job!|창조 수학 모험 끝! 정말 잘했어!|Tapos na ang pakikipagsapalaran! Mahusay!
+const rows=`Watch one pair|한 쌍을 만들어 볼게요|Tingnan ang isang pares
+Watch. One from this group and one from that group.|잘 봐. 이쪽에서 하나, 저쪽에서 하나.|Tingnan. Isa mula rito at isa mula roon.
+Your turn|이제 네 차례|Ikaw naman
+Your turn. Tap one animal in each group to make a pair.|이제 네 차례야. 양쪽에서 하나씩 눌러 짝을 만들어 봐.|Ikaw naman. Pindutin ang tig-isang hayop sa bawat grupo para makabuo ng pares.
+Do the groups have the same number?|두 모둠의 수가 같을까?|Magkapareho ba ang dami ng dalawang grupo?
+Different amounts|달라요|Magkaiba ang dami
+Adventure complete! Great job!|창조 수학 모험 끝! 정말 잘했어!|Tapos na ang pakikipagsapalaran! Mahusay!
 Which plant is taller?|어느 식물이 더 높을까?|Aling halaman ang mas mataas?
 Tap to build the block ruler.|눌러서 블록 자를 쌓아 봐.|Pindutin upang buuin ang panukat na bloke.
 What number is missing?|어떤 수가 빠졌을까?|Anong numero ang nawawala?

@@ -14,164 +14,119 @@ function rememberGesture(name) {
   catch { /* The current page still remembers the gesture. */ }
 }
 
-function gestureHint(scope, nextAction, {tutorial, glow} = {}) {
+const gestureIdleMs = 14000;
+const gestureTapMs = 1700;
+let replayGestureHint = () => {};
+
+function gestureHint(scope, nextAction, {tutorial, highlight = true, initial = true} = {}) {
   clearGestureHint();
   if (!scope) return;
 
   const listeners = new AbortController();
-  const options = {capture: true, signal: listeners.signal};
+  const options = {capture:true, signal:listeners.signal};
   const held = new Set();
-  let lastMovement = null;
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let demonstrated=false;
-  const shouldDemonstrate = () => tutorial && !demonstrated;
-  const waitTime = () => shouldDemonstrate() ? 0 : 11000;
-  let timer, frame, overlay, stop, idleSince;
+  let timer, frame, hand;
   let highlighted = [];
 
-  function hide() {
+  function hide(){
     clearTimeout(timer);
     cancelAnimationFrame(frame);
-    overlay?.remove();
-    overlay = null;
-    highlighted.forEach(button => button.classList.remove('action-glimmer'));
+    hand?.remove();
+    hand = null;
+    highlighted.forEach(button=>button.classList.remove('action-glimmer'));
     highlighted = [];
   }
 
-  function schedule() {
+  function stop(){
     hide();
-    if (!scope.isConnected) return stop();
-    if (!document.hidden && held.size === 0) {
-      idleSince = performance.now();
-      timer = setTimeout(show, waitTime());
-    }
+    listeners.abort();
+    if(clearGestureHint===stop)replayGestureHint=()=>{};
   }
 
-  function bounds(element, allowDisabled = false) {
-    if (!element?.isConnected || !allowDisabled && element.matches(':disabled')) return null;
-    const {x, y, width, height} = element.getBoundingClientRect();
-    if (!width || !height) return null;
-    return {x, y, width, height};
-  }
-
-  function demoRetry(){
+  function schedule(delay=gestureIdleMs){
     hide();
-    if(scope.isConnected&&!document.hidden&&!held.size)timer=setTimeout(show,180);
+    if(!scope.isConnected){stop();return}
+    if(!document.hidden&&!held.size)timer=setTimeout(show,delay);
   }
 
-  function show(forceDemo = false) {
-    if (!scope.isConnected) return stop();
-    const remaining = waitTime() - (performance.now() - idleSince);
-    if (!forceDemo && remaining > 1) {
-      timer = setTimeout(show, remaining);
-      return;
-    }
-    const action = nextAction();
-    if (!action) { demoRetry(); return; }
-    const demo = forceDemo || shouldDemonstrate();
-    const mode = action.mode ?? (action.destination ? 'move' : 'tap');
-    const started = performance.now();
-    const targetOf = value => value instanceof Element ? value : value.target;
-    const getBounds = value => bounds(demo ? targetOf(value) : glow ? glow(value) : targetOf(value));
-    if (!getBounds(action)) return schedule();
+  function bounds(element){
+    if(!element?.isConnected||element.matches(':disabled'))return null;
+    const box=element.getBoundingClientRect();
+    return box.width&&box.height?box:null;
+  }
 
-    overlay = document.createElement('span');
-    overlay.className = demo ? 'gesture-hand' : 'gesture-glow';
-    overlay.setAttribute('aria-hidden', 'true');
-    if (demo) {
-      const target = targetOf(action);
-      const button = target?.closest('button:not(:disabled)');
-      const candidates = action.points?.length ? action.points :
-        button ? [button] : [...(target?.querySelectorAll('button:not(:disabled)') ?? [])];
-      highlighted = [...new Set(candidates.map(point => point.closest('button:not(:disabled)'))
-        .filter(candidate => candidate && bounds(candidate) && !candidate.classList.contains('action-glimmer')))];
-      for (const candidate of highlighted) {
-        candidate.classList.add('action-glimmer');
-      }
-      overlay.innerHTML = '<svg viewBox="0 0 48 52" width="48" height="52" focusable="false"><path d="M21 45c-3-3-6-6-8-10l-5-9a4 4 0 0 1 6-5l5 5V8a4 4 0 1 1 8 0v13a4 4 0 0 1 7 1 4 4 0 0 1 6 2c4 0 5 3 5 6v5c0 5-2 9-5 13H24Z" fill="#fff7da" stroke="#184369" stroke-width="2.5" stroke-linejoin="round"/></svg>';
-      demonstrated=true;
-      if (tutorial) rememberGesture(tutorial);
+  function show(){
+    hide();
+    if(!scope.isConnected){stop();return}
+    if(document.hidden||held.size)return;
+    const action=nextAction();
+    if(!action){schedule(400);return}
+    const target=action instanceof Element?action:action.target;
+    if(!target){schedule(400);return}
+    const targetButton=target.closest('button:not(:disabled)');
+    const candidates=action.points?.length?action.points.filter(bounds):
+      targetButton?[targetButton]:[...target.querySelectorAll('button:not(:disabled)')].filter(bounds);
+    const points=action.point||action.destination||action.mode==='rub'?[target]:
+      candidates.length?candidates.slice(0,2):[target];
+    if(!points.some(bounds)){schedule(400);return}
+    hand=document.createElement('span');
+    hand.className='gesture-hand';
+    hand.setAttribute('aria-hidden','true');
+    hand.innerHTML='<span class="gesture-press"></span><svg viewBox="0 0 48 52" width="48" height="52" focusable="false"><path d="M21 45c-3-3-6-6-8-10l-5-9a4 4 0 0 1 6-5l5 5V8a4 4 0 1 1 8 0v13a4 4 0 0 1 7 1 4 4 0 0 1 6 2c4 0 5 3 5 6v5c0 5-2 9-5 13H24Z" fill="#fff7da" stroke="#184369" stroke-width="2.5" stroke-linejoin="round"/></svg>';
+    if(highlight){
+      highlighted=[...new Set(candidates.map(item=>item.closest('button:not(:disabled)'))
+        .filter(button=>button&&!button.classList.contains('action-glimmer')))];
+      highlighted.forEach(button=>button.classList.add('action-glimmer'));
     }
-    if (!demo) {
-      const symbol = document.createElement('span');
-      symbol.className = 'gesture-action-symbol';
-      symbol.textContent = {rub:'✋ ↔',move:'↔',trace:'✎',count:'☝',tap:'☝',choose:'☝'}[mode] ?? '☝';
-      overlay.append(symbol);
-    }
-    document.body.append(overlay);
-    function update(now) {
-      if (!scope.isConnected) return stop();
-      const action = nextAction();
-      if (!action || now - started > (demo ? Math.max(2700,(action.points?.length??0)*430) : 2100)) return schedule();
-      const rect = getBounds(action);
-      if (!rect) return schedule();
-      if (!demo) {
-        overlay.style.left = rect.x + 'px';
-        overlay.style.top = rect.y + 'px';
-        overlay.style.width = rect.width + 'px';
-        overlay.style.height = rect.height + 'px';
-      } else {
-        const duration=action.points?.length?Math.max(1300,action.points.length*430):1300;
-        const phase = ((now - started) % duration) / duration;
-        const motion = reducedMotion ? 0 : Math.min(1, phase / .78);
-        overlay.style.opacity = reducedMotion ? 1 : Math.min(1, (1-phase)*8);
-        let x = rect.x + rect.width / 2;
-        let y = rect.y + rect.height / 2;
-        if (action.points?.length) {
-          const point = bounds(action.points[Math.min(action.points.length-1,Math.floor(phase*action.points.length))],true);
-          if(point){x=point.x+point.width/2;y=point.y+point.height/2-8*(1-Math.sin((phase*action.points.length%1)*Math.PI));}
-        } else if (action.point) {
-          ({x, y} = action.point(motion));
-        } else if (action.mode === 'choose') {
-          x = rect.x + rect.width * (.18 + motion * .64);
-          y = rect.y + Math.min(rect.height * .15, 15);
-        } else if (action.mode === 'count') {
-          x = rect.x + rect.width * .5;
-          y = rect.y + rect.height * (1 - .23 * Math.floor(motion * 3));
-        } else if (action.mode === 'rub' && !reducedMotion) {
-          const phase = (now - started) / 1150 * Math.PI * 2;
-          x += Math.sin(phase) * Math.min(rect.width * .35, 65);
-          y += Math.sin(phase * 2) * Math.min(rect.height * .26, 45);
-        } else if (action.destination) {
-          const end = bounds(action.destination, true);
-          if (end) {
-            x += (end.x + end.width / 2 - x) * motion;
-            y += (end.y + end.height / 2 - y) * motion;
-          }
-        } else {
-          y -= (1 - Math.sin(motion * Math.PI)) * 14;
+    const pulse=hand.firstElementChild;
+    document.body.append(hand);
+    if(tutorial)rememberGesture(tutorial);
+    const started=performance.now();
+
+
+    function update(now){
+      if(!scope.isConnected){stop();return}
+      const elapsed=now-started;
+      if(elapsed>=gestureTapMs*2||!nextAction()){schedule();return}
+      const index=Math.floor(elapsed/gestureTapMs)%points.length;
+      const phase=(elapsed%gestureTapMs)/gestureTapMs;
+      const rect=bounds(points[index]);
+      if(!rect){schedule();return}
+      const motion=reducedMotion?0:Math.max(0,Math.min(1,(phase-.3)/.51));
+      const press=phase<.25?phase/.25:phase<.68?1:Math.max(0,1-(phase-.68)/.32);
+      let x=rect.x+rect.width/2;
+      let y=rect.y+rect.height/2;
+      if(action.point){
+        ({x,y}=action.point(motion));
+      }else if(action.destination){
+        const end=bounds(action.destination);
+        if(end){
+          x+=(end.x+end.width/2-x)*motion;
+          y+=(end.y+end.height/2-y)*motion;
         }
-        overlay.style.left = (x + 5) + 'px';
-        overlay.style.top = y + 'px';
+      }else if(action.mode==='rub'&&!reducedMotion){
+        x+=Math.sin(motion*Math.PI*2)*Math.min(rect.width*.27,52);
+        y+=Math.sin(motion*Math.PI*4)*Math.min(rect.height*.16,25);
       }
-      frame = requestAnimationFrame(update);
+      hand.style.left=x+'px';
+      hand.style.top=(y-(reducedMotion?0:15*(1-press)))+'px';
+      hand.style.opacity=String(Math.min(1,phase*16,(1-phase)*12));
+      pulse.style.opacity=phase>=.22&&phase<=.62&&highlight?String(.85*(1-(phase-.22)/.4)):'0';
+      frame=requestAnimationFrame(update);
     }
     update(started);
   }
 
-  stop = () => { hide(); listeners.abort(); };
-  clearGestureHint = stop;
-  document.addEventListener('pointerdown', event => {
-    held.add(event.pointerId);
-    lastMovement = event;
-    schedule();
-  }, options);
-  document.addEventListener('pointermove', event => {
-    if (!held.has(event.pointerId)) return;
-    if (lastMovement && Math.hypot(event.clientX-lastMovement.clientX,event.clientY-lastMovement.clientY)<5) return;
-    lastMovement = event;
-    schedule();
-  }, options);
-  for (const type of ['pointerup','pointercancel']) {
-    document.addEventListener(type, event => { held.delete(event.pointerId); schedule(); }, options);
+  clearGestureHint=stop;
+  replayGestureHint=()=>{held.clear();show()};
+  document.addEventListener('pointerdown',event=>{held.add(event.pointerId);hide()},options);
+  for(const type of ['pointerup','pointercancel']){
+    document.addEventListener(type,event=>{held.delete(event.pointerId);schedule()},options);
   }
-  document.addEventListener('keydown', scheduleAfterInput, options);
-  document.addEventListener('visibilitychange', scheduleAfterInput, options);
-  window.addEventListener('blur', scheduleAfterInput, {signal: listeners.signal});
-  function scheduleAfterInput() { held.clear(); schedule(); }
-  schedule();
-  return () => {
-    hide();
-    show(true);
-  };
+  document.addEventListener('keydown',()=>schedule(),options);
+  document.addEventListener('visibilitychange',()=>{held.clear();schedule()},options);
+  window.addEventListener('blur',()=>{held.clear();schedule()},{signal:listeners.signal});
+  schedule(initial?220:gestureIdleMs);
+  return replayGestureHint;
 }

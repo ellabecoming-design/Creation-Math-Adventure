@@ -61,6 +61,7 @@ html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none}
 
 .gesture-action-symbol{position:absolute;left:50%;top:0;transform:translate(-50%,-55%);display:grid;place-items:center;min-width:32px;padding:3px 8px;background:#fff2b3;color:#173e65;border:1px solid #996e21;border-radius:30px;font:bold clamp(16px,3.1vh,28px)/1.1 system-ui;white-space:nowrap;box-shadow:0 2px 7px #0004}
 
+.gesture-press{position:absolute;left:46%;top:9%;width:22px;height:22px;transform:translate(-50%,-50%);border-radius:50%;border:2px solid #ffcf5d;opacity:0}
 .gesture-hand svg{display:block;width:clamp(28px,6.5vh,52px);height:auto}
 
 [data-prompt-color="gold"]{--prompt-palette:#fff0b6;--prompt-ink:#704415}
