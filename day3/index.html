@@ -30,13 +30,92 @@
 .sortBars i:nth-child(1){height:31%}
 .sortBars i:nth-child(2){height:62%}
 .sortBars i:nth-child(3){height:93%}
-</style><link rel="stylesheet" href="../game-controls.css"><script src="../game-controls.js"></script><script src="../game-audio.js"></script><script src="../localize.js"></script><script src="../speech.js"></script><script src="../celebrate.js"></script><script src="../journey.js"></script><script src="../gesture-hint.js"></script><script src="../trace-number.js"></script><script src="../character-motion.js"></script><script>
-const $=id=>document.getElementById(id),f=$('field');let muted=Journey.get('muted',false),run=0,round=0,busy=false,story=false,hint=null;const names=['Zero','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten'];const char=n=>'../characters/'+String(n).padStart(2,'0')+'.png';const wait=ms=>new Promise(r=>setTimeout(r,ms));for(let i=1;i<=4;i++){let d=document.createElement('div');d.className='land';d.style.backgroundImage=`url(assets/land${i}.webp)`;$('layers').append(d)}function landscape(n){[...$('layers').children].forEach((e,i)=>e.style.opacity=i+1<=n?1:0)}function prompt(t,voice=true){$('prompt').textContent=t;if(voice)return speak(t)}function opening(){run++;stopSpeech();landscape(0);$('seaReveal').className='active';$('landFocus').className='';f.innerHTML='';$('prompt').textContent='';Journey.progress(0,5);let e=document.createElement('div');e.id='cinematic';e.className='cin3';e.innerHTML=`<div class="oldWorld"></div><div class="newWorld"></div><div class="goldLight"></div><img class="traveler" src="${char(3)}"><div class="cinTitle">DAY 3<br><span>Land and Plants</span></div><button class="skipScene">Skip ›</button>`;document.body.append(e);let done=false;const next=()=>{if(done)return;done=true;clearTimeout(timer);traceDayNumber(3,()=>{e.remove();tell()},e)};let timer=setTimeout(next,6200);e.querySelector('button').onclick=next}async function tell(){let t=++run;story=true;$('skip').hidden=false;let sea=$('seaReveal'),focus=$('landFocus');sea.className='active';landscape(0);const lines=[['On the third day...',0],['God gathered the waters together.',0],['Look! Dry land appeared!',0],['God called the dry ground land.',0],['And He called the waters seas.',0],['God made plants grow.',1],['Look! Grass, flowers, and trees!',3],['God saw that it was good. This was the third day.',4],['Look! Here comes Three! Let’s see how tall the plants can grow!',4]];for(let i=0;i<lines.length;i++){if(t!==run)return;let [line,n]=lines[i];landscape(n);if(i===1){sea.className='active retreat';GameAudio.cue('water')}if(i===2)sea.className='finished';if(i===3)focus.className='landOn';if(i===4)focus.className='seaOn';if(i===5){focus.className='';GameAudio.cue('sprout')}if(i===8)f.innerHTML=`<img class="storyHero grow" src="${char(3)}">`;await Promise.all([prompt(line),wait(i===1?3200:i===2?1800:1500)])}if(t===run){$('world').classList.add('gameBridge');await wait(650);if(t===run)start();setTimeout(()=>$('world').classList.remove('gameBridge'),900)}}function start(){GameAudio.stopCue();run++;stopSpeech();story=false;$('seaReveal').className='off';$('landFocus').className='';$('skip').hidden=true;round=0;targets=plantQuestions(3);landscape(0);question()}$('skip').onclick=start;let targets=[];
+
+.direct-plant-compare{display:flex;align-items:stretch;width:min(86%,730px);height:86%;gap:12px;background:#fff8de;border-radius:22px;padding:14px}
+.direct-plant-choice{flex:1;display:grid;grid-template-rows:minmax(0,1fr);place-items:end center;min-width:0;border:0;border-bottom:5px solid #795430;border-radius:12px;background:#e9f6de;touch-action:manipulation}
+.direct-plant-choice img{width:100%;max-width:170px;object-fit:fill;pointer-events:none}
+.ruler-build{min-width:48px;align-items:center;touch-action:manipulation}
+.ruler-build i:not(.placed){background:#fff8;border:2px dashed #8e693d}
+#field .choices[hidden]{display:none}
+</style><link rel="stylesheet" href="../game-controls.css"><script src="../game-controls.js"></script><script src="../game-audio.js"></script><script src="../localize.js"></script><script src="../speech.js"></script><script src="../celebrate.js"></script><script src="../journey.js"></script><script src="../prompt-visuals.js"></script><script src="../gesture-hint.js"></script><script src="../trace-number.js"></script><script src="../character-motion.js"></script><script>
+const $=id=>document.getElementById(id),f=$('field');let muted=Journey.get('muted',false),run=0,round=0,busy=false,story=false,hint=null;const names=['Zero','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten'];const char=n=>'../characters/'+String(n).padStart(2,'0')+'.png';const wait=ms=>new Promise(r=>setTimeout(r,ms));for(let i=1;i<=4;i++){let d=document.createElement('div');d.className='land';d.style.backgroundImage=`url(assets/land${i}.webp)`;$('layers').append(d)}function landscape(n){[...$('layers').children].forEach((e,i)=>e.style.opacity=i+1<=n?1:0)}function prompt(t,voice=true){setVisualPrompt($('prompt'),t,3);if(voice)return speak(t)}function opening(){run++;stopSpeech();landscape(0);$('seaReveal').className='active';$('landFocus').className='';f.innerHTML='';setVisualPrompt($('prompt'),'',3);Journey.progress(0,5);let e=document.createElement('div');e.id='cinematic';e.className='cin3';e.innerHTML=`<div class="oldWorld"></div><div class="newWorld"></div><div class="goldLight"></div><img class="traveler" src="${char(3)}"><div class="cinTitle">DAY 3<br><span>Land and Plants</span></div><button class="skipScene">Skip ›</button>`;document.body.append(e);let done=false;const next=()=>{if(done)return;done=true;clearTimeout(timer);traceDayNumber(3,()=>{e.remove();tell()},e)};let timer=setTimeout(next,6200);e.querySelector('button').onclick=next}async function tell(){let t=++run;story=true;$('skip').hidden=false;let sea=$('seaReveal'),focus=$('landFocus');sea.className='active';landscape(0);const lines=[['On the third day...',0],['God gathered the waters together.',0],['Look! Dry land appeared!',0],['God called the dry ground land.',0],['And He called the waters seas.',0],['God made plants grow.',1],['Look! Grass, flowers, and trees!',3],['God saw that it was good. This was the third day.',4],['Look! Here comes Three! Let’s see how tall the plants can grow!',4]];for(let i=0;i<lines.length;i++){if(t!==run)return;let [line,n]=lines[i];landscape(n);if(i===1){sea.className='active retreat';GameAudio.cue('water')}if(i===2)sea.className='finished';if(i===3)focus.className='landOn';if(i===4)focus.className='seaOn';if(i===5){focus.className='';GameAudio.cue('sprout')}if(i===8)f.innerHTML=`<img class="storyHero grow" src="${char(3)}">`;await Promise.all([prompt(line),wait(i===1?3200:i===2?1800:1500)])}if(t===run){$('world').classList.add('gameBridge');await wait(650);if(t===run)start();setTimeout(()=>$('world').classList.remove('gameBridge'),900)}}function start(){GameAudio.stopCue();run++;stopSpeech();story=false;$('seaReveal').className='off';$('landFocus').className='';$('skip').hidden=true;round=0;targets=plantQuestions(3);landscape(0);question()}$('skip').onclick=start;let targets=[];
 function plantQuestions(count,sorting=false){
   const level=GameSettings.get('difficulty','normal');
   const range=level==='easy'?[1,4]:level==='hard'?(sorting?[1,8]:[5,10]):[2,6];
   return randomNumbers(...range,count);
-}const blockColors={1:["#ed292f","#a81920"],2:["#ff941f","#bd590d"],3:["#ffdc24","#b58a08"],4:["#65c832","#38851a"],5:["#35c5e5","#1789a5"],6:["#5930ad","#382078"],8:["#e832b5","#a31c7e"],9:["#999999","#626262"],10:["#ffffff","#ed292f"]};function rulerBlocks(n){const rainbow=["#ed292f","#ff941f","#ffdc24","#65c832","#35c5e5","#5930ad","#a45bc9"];return Array.from({length:n},(_,i)=>{const [c,e]=n===7?[rainbow[i],"#ffffff"]:blockColors[n];return `<i style="--block-color:${c};--block-edge:${e}"></i>`}).join("")}function question(){busy=false;hint=null;f.innerHTML='';if(round>=5){landscape(4);Journey.complete(3,opening,()=>location.href="../day4/index.html");return}if(round<3){prompt('Touch the seed!');let b=document.createElement('button');b.className='seed';b.innerHTML='<img src="assets/seed.png" alt="Seed">';f.append(b);hint=b;gestureHint(b,()=>!busy&&b);b.onclick=()=>measure(targets[round])}else order()}function measure(n){f.innerHTML='';prompt('How many blocks tall?');let plot=document.createElement('div');plot.className='plot';plot.innerHTML=`<img class="plant grow" src="assets/${round===0?'sprout':round===1?'flower':'tree'}.png" style="height:calc(var(--u)*${n})"><button type="button" class="ruler" aria-label="Count the blocks">${rulerBlocks(n)}</button>`;f.append(plot);const ruler=plot.querySelector('.ruler');ruler.onclick=()=>{if(!busy)speak('Count the blocks from bottom to top.')};let row=document.createElement('div');row.className='choices';let opts=[n,n===1?2:n-1,n===10?8:n===1?3:n+1].sort(()=>Math.random()-.5);for(let k of opts){let b=document.createElement('button');b.className='choice';b.innerHTML=`<img src="${char(k)}" alt="${names[k]}"><b>${k}</b>`;row.append(b);if(k===n)hint=b;b.onclick=()=>{if(busy)return;if(k!==n){FX.bad(b);return}CharacterMotion.pop(b.querySelector('img'));success(b,`${names[n]} blocks tall!`)}}f.append(row);gestureHint(plot,()=>!busy&&ruler)}function sortDirection(descending){
+}const blockColors={1:["#ed292f","#a81920"],2:["#ff941f","#bd590d"],3:["#ffdc24","#b58a08"],4:["#65c832","#38851a"],5:["#35c5e5","#1789a5"],6:["#5930ad","#382078"],8:["#e832b5","#a31c7e"],9:["#999999","#626262"],10:["#ffffff","#ed292f"]};function rulerBlocks(n){const rainbow=["#ed292f","#ff941f","#ffdc24","#65c832","#35c5e5","#5930ad","#a45bc9"];return Array.from({length:n},(_,i)=>{const [c,e]=n===7?[rainbow[i],"#ffffff"]:blockColors[n];return `<i style="--block-color:${c};--block-edge:${e}"></i>`}).join("")}function question(){busy=false;hint=null;f.innerHTML='';if(round>=5){landscape(4);Journey.complete(3,opening,()=>location.href="../day4/index.html");return}if(round<3){prompt('Touch the seed!');let b=document.createElement('button');b.className='seed';b.innerHTML='<img src="assets/seed.png" alt="Seed">';f.append(b);hint=b;gestureHint(b,()=>!busy&&b,{tutorial:'plant-seed'});b.onclick=()=>comparePlants(targets[round])}else order()}function comparePlants(n){
+  f.replaceChildren();
+  prompt('Which plant is taller?');
+  const board=document.createElement('div');
+  board.className='direct-plant-compare';
+  const sizes=Math.random()<.5?[2,4]:[4,2];
+  sizes.forEach(size=>{
+    const choice=document.createElement('button');
+    choice.type='button';
+    choice.className='direct-plant-choice';
+    choice.innerHTML=`<img src="assets/sprout.png" alt="" style="height:${size*23}%">`;
+    choice.setAttribute('aria-label',L10.tr('Plant')+' '+(board.children.length+1));
+    choice.onclick=async()=>{
+      if(busy)return;
+      if(size!==4){FX.bad(choice);return}
+      busy=true;
+      FX.good(choice);
+      await wait(650);
+      if(!board.isConnected)return;
+      busy=false;
+      measure(n);
+    };
+    board.append(choice);
+  });
+  f.append(board);
+  hint=board;
+  gestureHint(board,()=>!busy&&{target:board,mode:'choose'},{tutorial:'compare-two-plants'});
+}
+
+function measure(n){
+  f.replaceChildren();
+  prompt('Tap to build the block ruler.');
+  const plot=document.createElement('div');
+  plot.className='plot';
+  plot.innerHTML=`<img class="plant grow" src="assets/${round===0?'sprout':round===1?'flower':'tree'}.png" style="height:calc(var(--u)*${n})"><button type="button" class="ruler ruler-build" aria-label="${L10.tr('Tap to build the block ruler.')}">${rulerBlocks(n)}</button>`;
+  f.append(plot);
+  const ruler=plot.querySelector('.ruler');
+  const units=[...ruler.children];
+  const choices=document.createElement('div');
+  choices.className='choices';
+  const values=[n,n===1?2:n-1,n===10?8:n===1?3:n+1].sort(()=>Math.random()-.5);
+  for(const value of values){
+    const button=document.createElement('button');
+    button.className='choice';
+    button.innerHTML=`<img src="${char(value)}" alt="${names[value]}"><b>${value}</b>`;
+    choices.append(button);
+    button.onclick=()=>{
+      if(busy||built<n)return;
+      if(value!==n){FX.bad(button);return}
+      CharacterMotion.pop(button.querySelector('img'));
+      success(button,`${names[n]} blocks tall!`);
+    };
+  }
+  choices.hidden=true;
+  f.append(choices);
+  let built=0;
+  hint=ruler;
+  ruler.onclick=()=>{
+    if(busy||built>=n)return;
+    units[built++].classList.add('placed');
+    FX.move();
+    if(built===n){
+      ruler.disabled=true;
+      choices.hidden=false;
+      hint=choices;
+      prompt('How many blocks tall?');
+      return;
+    }
+    speak(names[built]);
+  };
+  gestureHint(f,()=>!busy&&(built===n?{target:choices,mode:'choose'}:ruler),{tutorial:'build-block-ruler'});
+}
+function sortDirection(descending){
   const guide=document.createElement('div');
   guide.className='sortGuide';
   const first=descending?'Tallest':'Shortest';
@@ -59,10 +138,9 @@ slot.append(b);CharacterMotion.pop(b.querySelector('img'));slot.classList.add('f
   b.classList.add('sortSelected');
 }}hint=buttons.get(nextValue());gestureHint(board,()=>{
   if(busy)return null;
-  if(selected)return slots[ordered.indexOf(selected.n)];
-  const value=remaining[0];
-  return {target:buttons.get(value),destination:slots[ordered.indexOf(value)]};
-},{tutorial:'move',glow:()=>selected?dest:source})}
+  if(selected)return {target:dest,mode:'choose'};
+  return {target:source,destination:dest};
+},{tutorial:'order-plants',glow:()=>selected?dest:source})}
 function plantFinale(currentRun){
   const plants=[...f.querySelectorAll('.destination .filled .sortPlant img')];
   if(matchMedia('(prefers-reduced-motion: reduce)').matches)return Promise.resolve();

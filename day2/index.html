@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><title>Day 2 • Sky and Water</title><style>
 *{box-sizing:border-box}body{margin:0;background:#073e70;font-family:Arial Rounded MT Bold,Arial,sans-serif;color:#123b69;overflow:hidden;touch-action:manipulation}#world{position:absolute;inset:0;background:url(assets/day_02.webp) center/cover;overflow:hidden}header{position:absolute;top:2%;left:3%;right:3%;display:flex;align-items:center;justify-content:space-between;z-index:5}button{font:inherit;cursor:pointer;border:0;color:inherit}header button,.end button{background:white;border-radius:24px;padding:12px 20px;box-shadow:0 5px 0 #a6cce0}#progress{background:#fffD;padding:10px 20px;border-radius:30px;font-weight:bold}#prompt{position:absolute;top:12%;left:10%;right:10%;text-align:center;font-size:clamp(20px,4vw,48px);font-weight:900;color:#123b69;text-shadow:0 2px white;background:#ffffffdf;border-radius:28px;padding:12px;z-index:3}#field{position:absolute;inset:25% 5% 8%} .object{position:absolute;transform:translate(-50%,-50%);background:none;padding:0;display:grid;place-items:center;transition:filter .2s; -webkit-tap-highlight-color:transparent}.object img{width:100%;height:100%;object-fit:contain;pointer-events:none}.cloud{width:25%;height:30%}.character{position:absolute;width:12%;height:29%;object-fit:contain;transform:translate(-50%,-85%);pointer-events:none;z-index:2;filter:drop-shadow(0 5px 4px #164e7755)}.wrong{filter:drop-shadow(0 0 9px red);animation:shake .35s}.right{filter:drop-shadow(0 0 12px #54ff75)}@keyframes shake{25%{translate:-9px}75%{translate:9px}}.shape{width:21%;height:45%}.shape svg{width:100%;height:100%;filter:drop-shadow(0 7px 4px #12558a55)}.bubble{width:23%;height:48%;animation:float 2s ease-in-out infinite alternate}@keyframes float{to{translate:0 -12px}}.bubble .friend{position:absolute;width:42%;height:65%}.reward{position:absolute;width:12%;height:45%;object-fit:contain;transform:translate(-50%,-50%);animation:pop .45s both}@keyframes pop{from{scale:.1}to{scale:1}}.spark{position:absolute;width:12px;height:12px;border-radius:50%;background:#fff6a2;pointer-events:none;animation:burst .7s forwards}@keyframes burst{to{transform:translate(var(--x),var(--y)) scale(.1);opacity:0}}.end{position:absolute;inset:4% 10%;background:#ffffffea;border-radius:35px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center}.end h1{font-size:clamp(30px,6vw,70px);margin:0}.end img{height:28vh;max-width:80%;object-fit:contain}.intro{position:absolute;inset:0;display:grid;place-items:center;cursor:pointer}.intro img{height:75%;max-width:40%;object-fit:contain;animation:float 1s infinite alternate}.intro span{position:absolute;bottom:0;background:white;border-radius:24px;padding:12px;font-size:clamp(18px,3vw,34px);font-weight:bold}#hint{position:absolute;bottom:2%;left:0;right:0;text-align:center;color:white;font-weight:bold;text-shadow:0 2px 4px #123b69;font-size:clamp(14px,2vw,24px)}
 #equation{position:absolute;bottom:0;left:10%;right:10%;text-align:center;font-size:clamp(24px,5vw,54px);font-weight:900;background:#fffef0;border-radius:24px;padding:8px;color:#164775;z-index:4}.character{height:45%;width:15%}.next{filter:drop-shadow(0 0 12px gold);animation:float .8s infinite alternate}.object .joinfriend{position:absolute;bottom:48%;width:65%;height:110%;object-fit:contain}.end{inset:0 8%} .character.collected,.character.combined{width:12%;height:34%;z-index:3;transform:translate(-50%,-100%);object-position:center bottom}.character.combined{height:43%} </style><link rel="stylesheet" href="../common.css"><style>.hintGlow{animation:hintPulse .6s ease-in-out 4!important;outline:4px solid #ffe44c!important;border-radius:24px;filter:drop-shadow(0 0 14px gold)!important}@keyframes hintPulse{50%{scale:1.09}}.toolBtn{position:absolute;top:2%;z-index:20;border:0;border-radius:50%;background:#fff;color:#174773;width:48px;height:48px;font:bold 25px system-ui;box-shadow:0 3px 8px #0003}#homeQuick{left:2%}#hintQuick{right:2%} .character.collected{height:30%;width:13%}.character.combined{height:39%} #equation{bottom:0;pointer-events:none}</style><style>#world .storyShade{position:absolute;inset:0;pointer-events:none;z-index:0;opacity:0;transition:opacity 1.25s ease-in-out}#world .shadeUp{background:linear-gradient(to bottom,rgba(255,247,206,.18) 0%,transparent 40%,rgba(5,23,55,.78) 78%)}#world .shadeDown{background:linear-gradient(to bottom,rgba(5,23,55,.78) 0%,rgba(5,23,55,.55) 40%,transparent 68%,rgba(255,247,206,.15) 100%)}#world[data-focus="up"] .shadeUp,#world[data-focus="down"] .shadeDown{opacity:1}#world.story:after{opacity:0}#world.story #prompt{z-index:4}#world.story #field{pointer-events:none}</style><div id="world"><button id="storySkip" type="button" aria-label="Skip story">Skip ›</button><div class="storyShade shadeUp"></div><div class="storyShade shadeDown"></div><div id="stageTitle">DAY 2 · SKY AND WATER</div><header><button id="home" aria-label="Home">⌂</button><button id="hintButton" aria-label="Hint">?</button><div id="progress">DAY 2</div><button id="sound" aria-label="Sound">🔊</button></header><div id="prompt" role="status"></div><div id="field"></div><div id="hint"></div></div><style>#storySkip{position:absolute;right:2%;bottom:2%;z-index:30;min-width:76px;min-height:44px;padding:8px 14px;border:0;border-radius:12px;background:rgba(10,24,45,.26);color:rgba(255,255,255,.85);font:600 14px system-ui;box-shadow:none;display:none;touch-action:manipulation}#world.story #storySkip,#world.storyBridge #storySkip{display:block}#storySkip:focus-visible{outline:2px solid white}</style><style>
-.split-board{--block-size:clamp(28px,min(6vw,14cqh),55px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.45fr);grid-template-rows:minmax(0,1fr) minmax(0,1fr) auto;grid-template-areas:"whole sky" "whole water" "footer footer";gap:1.5cqh 4vw;width:min(96%,900px);height:100%;margin:auto;font-weight:900;text-align:center}
+.split-board{--block-size:clamp(32px,min(7vw,16cqh),62px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.45fr);grid-template-rows:minmax(0,1fr) minmax(0,1fr) auto;grid-template-areas:"whole sky" "whole water" "footer footer";gap:1.5cqh 4vw;width:min(96%,900px);height:100%;margin:auto;font-weight:900;text-align:center}
 .split-whole{grid-area:whole;display:grid;grid-template-rows:minmax(0,1fr) minmax(0,1.2fr);align-items:stretch;min-height:0}
 .split-friend{justify-self:center;width:48%;height:100%;min-height:0;object-fit:contain;filter:drop-shadow(0 3px 5px #24619566)}
 .split-friend.part-view{visibility:hidden}
@@ -10,7 +10,7 @@
 .split-group{position:relative;min-width:0;min-height:0;--surface:linear-gradient(160deg,#fff8e7f4,#f8d697ed);--border:#fff4cf}
 .split-group.split-sky{--surface:linear-gradient(155deg,#edfaffef,#a8dff9ed);--border:#e8fbff}
 .split-group.split-water{--surface:linear-gradient(173deg,#5bcbd7ed 0 29%,#258facf4 31% 33%,#237ba8f1 35% 55%,#248bb7f5 57% 60%,#176f9af5 62%);--border:#b4f3ef;--label:#fff}
-.split-landing,.split-footer button{border-radius:16px;color:#164775;font-weight:900}
+.split-landing{border-radius:16px;color:#164775;font-weight:900}
 .split-landing{position:absolute;inset:0;padding:0;background:var(--surface);border:2px solid var(--border);box-shadow:0 3px 8px #23496766}
 .split-landing:disabled{cursor:default;opacity:1}
 .choosing-landing .split-landing:not(:disabled),.split-landing.dropHover{box-shadow:0 0 0 3px #ffe87b,0 0 14px #fff9ab}
@@ -23,24 +23,32 @@
 .split-unit[aria-pressed="true"]{outline:3px solid #ffc530;outline-offset:1px}
 .split-unit:disabled{opacity:1}
 .split-footer{grid-area:footer;display:flex;justify-content:center;align-items:center;gap:1.5vw;min-height:44px}
-.split-footer button{background:#fff0a3;min-height:44px;padding:4px 1.4vw;font-size:clamp(14px,5.5cqh,23px)!important}
+.split-merge-icon{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
+.split-merge-icon[hidden]{display:none}
+.split-merge-icon svg{width:min(72%,160px);height:78%;overflow:visible}
+.split-board.ready-to-join .split-whole .split-landing{border-color:#fff4a5;box-shadow:0 0 0 3px #ffdb60,0 0 16px #fff0a8}
+.split-board.ready-to-join .split-whole .split-label{visibility:hidden}
+.split-landing[data-slot="true"]::after{content:"";position:absolute;left:50%;top:64%;width:var(--block-size);height:var(--block-size);translate:-50% -50%;box-sizing:border-box;border:3px dashed #fff6b1;border-radius:7px;box-shadow:0 0 0 1px #68440e55,0 0 10px #ffec79;background:#fff6b126;pointer-events:none}
+.choosing-landing[data-missing="sky"] .split-water .split-landing:not(.dropHover),.choosing-landing[data-missing="water"] .split-sky .split-landing:not(.dropHover){box-shadow:0 3px 8px #23496766}
+.split-board[data-missing="sky"] .split-sky .split-landing,.split-board[data-missing="water"] .split-water .split-landing{border-color:#ffec81;box-shadow:0 0 0 3px #ffde69}
 .split-equation,.split-compare{white-space:nowrap;padding:3px 1.4vw;border-radius:14px;background:#fffff1eb;font-size:clamp(18px,7cqh,42px)}
 .split-compare{background:#fff3c3}
 @media (max-height:520px) and (orientation:landscape){
-  .split-board{--block-size:min(28px,3.55vw)}
-  .split-units{grid-template-columns:repeat(9,var(--block-size))}
+  .split-board{--block-size:min(34px,4.4vw,13.4cqh)}
+  .split-units{grid-template-columns:repeat(5,var(--block-size))}
   .split-whole .split-units{grid-template-columns:repeat(5,var(--block-size))}
 }
-</style><link rel="stylesheet" href="../game-controls.css"><script src="../game-controls.js"></script><script src="../game-audio.js"></script><script src="../localize.js"></script><script src="../math.js"></script><script src="../speech.js"></script><script src="../drag.js"></script><script src="../celebrate.js"></script><script src="../journey.js"></script><script src="../sizes.js"></script><script src="../gesture-hint.js"></script><script src="../trace-number.js"></script><script src="../character-motion.js"></script><script>
-const $=id=>document.getElementById(id), f=$('field'), w=$('world');let muted=Journey.get("muted",false);const char=n=>'../characters/'+String(n).padStart(2,'0')+'.png';let lastPrompt="";function prompt(t){$('prompt').textContent=t;if(t!==lastPrompt){lastPrompt=t;speak(t)}}function clear(){clearGestureHint();f.innerHTML='';$('hint').textContent=''}function place(el,x,y){el.style.left=x+'%';el.style.top=y+'%';return el}function progress(n){Journey.progress(n,rounds.length*2)}let storyRun=0,storyPlaying=false;
-async function tellStory(){if(storyPlaying)return;storyPlaying=true;const run=++storyRun;const lines=[['On the second day, God made the sky.',''],['God put water above and water below.',''],['Look up! The sky is above us.','up'],['Look down! The water is below us.','down'],['God called the space between the waters sky.',''],['This was the second day.','']];f.innerHTML='';w.className='story';for(const [line,focus] of lines){if(run!==storyRun)return;w.dataset.focus=focus;if(focus)GameAudio.cue(focus==='up'?'breeze':'water');$('prompt').textContent=line;await Promise.all([speak(line),new Promise(r=>setTimeout(r,1400))]);}if(run!==storyRun)return;delete w.dataset.focus;w.className='play story';const bridge=[['Here comes Two!',true],['Two can split into two number friends!',false],['Can you put some blocks in the sky and some in the water?',false]];for(const [line,show] of bridge){if(run!==storyRun)return;if(show){let hero=friend(2,50,72,'collected');hero.animate([{opacity:0,translate:'0 -25px'},{opacity:1,translate:'0 0'}],{duration:550,fill:'both'})}$('prompt').textContent=line;await Promise.all([speak(line),new Promise(r=>setTimeout(r,900))])}if(run!==storyRun)return;storyPlaying=false;skyWaterGame();}
-$('storySkip').onclick=()=>{if(!storyPlaying)return;storyRun++;storyPlaying=false;stopSpeech();delete w.dataset.focus;w.className='play';skyWaterGame()};function intro(){storyRun++;storyPlaying=false;lastPrompt='';clear();w.className='';delete w.dataset.focus;progress(0);$('prompt').textContent='';if(new URLSearchParams(location.search).get('opening')==='played'){history.replaceState(null,'',location.pathname+'?journey=1');tellStory()}else{dayTwoOpening(tellStory)}}
+</style><link rel="stylesheet" href="../game-controls.css"><script src="../game-controls.js"></script><script src="../game-audio.js"></script><script src="../localize.js"></script><script src="../math.js"></script><script src="../speech.js"></script><script src="../drag.js"></script><script src="../celebrate.js"></script><script src="../journey.js"></script><script src="../sizes.js"></script><script src="../prompt-visuals.js"></script><script src="../gesture-hint.js"></script><script src="../trace-number.js"></script><script src="../character-motion.js"></script><script>
+const $=id=>document.getElementById(id), f=$('field'), w=$('world');let muted=Journey.get("muted",false);const char=n=>'../characters/'+String(n).padStart(2,'0')+'.png';let lastPrompt="";function prompt(t){setVisualPrompt($('prompt'),t,2);if(t!==lastPrompt){lastPrompt=t;speak(t)}}function clear(){clearGestureHint();f.innerHTML='';$('hint').textContent=''}function place(el,x,y){el.style.left=x+'%';el.style.top=y+'%';return el}function progress(n){Journey.progress(n,rounds.length*2)}let storyRun=0,storyPlaying=false;
+async function tellStory(){if(storyPlaying)return;storyPlaying=true;const run=++storyRun;const lines=[['On the second day, God made the sky.',''],['God put water above and water below.',''],['Look up! The sky is above us.','up'],['Look down! The water is below us.','down'],['God called the space between the waters sky.',''],['This was the second day.','']];f.innerHTML='';w.className='story';for(const [line,focus] of lines){if(run!==storyRun)return;w.dataset.focus=focus;if(focus)GameAudio.cue(focus==='up'?'breeze':'water');setVisualPrompt($('prompt'),line,2);await Promise.all([speak(line),new Promise(r=>setTimeout(r,1400))]);}if(run!==storyRun)return;delete w.dataset.focus;w.className='play story';const bridge=[['Here comes Two!',true],['Two can split into two number friends!',false],['Can you put some blocks in the sky and some in the water?',false]];for(const [line,show] of bridge){if(run!==storyRun)return;if(show){let hero=friend(2,50,72,'collected');hero.animate([{opacity:0,translate:'0 -25px'},{opacity:1,translate:'0 0'}],{duration:550,fill:'both'})}setVisualPrompt($('prompt'),line,2);await Promise.all([speak(line),new Promise(r=>setTimeout(r,900))])}if(run!==storyRun)return;storyPlaying=false;skyWaterGame();}
+$('storySkip').onclick=()=>{if(!storyPlaying)return;storyRun++;storyPlaying=false;stopSpeech();delete w.dataset.focus;w.className='play';skyWaterGame()};function intro(){storyRun++;storyPlaying=false;lastPrompt='';clear();w.className='';delete w.dataset.focus;progress(0);setVisualPrompt($('prompt'),'',2);if(new URLSearchParams(location.search).get('opening')==='played'){history.replaceState(null,'',location.pathname+'?journey=1');tellStory()}else{dayTwoOpening(tellStory)}}
 
 const difficulty=GameSettings.get('difficulty','normal');
 let rounds=[];
 const names=['Zero','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten'];
 const numberColors=['','#ed292f','#ff941f','#ffdc24','#65c832','#35c5e5','#5930ad','#a45bc9','#e832b5','#999999','#ffffff'];
 let round=0;
+let showSplitHint=()=>{};
 
 function friend(n,x,y,cls=''){
   const image=document.createElement('img');
@@ -54,7 +62,7 @@ function friend(n,x,y,cls=''){
 function skyWaterGame(){
   GameAudio.stopCue();
   const range=difficulty==='easy'?[2,5]:difficulty==='hard'?[5,10]:[2,9];
-  rounds=randomNumbers(...range,4);
+  rounds=[2,3,...randomNumbers(Math.max(4,range[0]),range[1],2)];
   round=0;
   startSplit();
 }
@@ -66,31 +74,35 @@ function startSplit(){
   const ownership=Array(total).fill(0);
   const selected=new Set();
   let multiple=false, reunited=false, joining=false, lastSplit=null;
-  const triedSplits=new Set();
+  const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
   const board=document.createElement('section');
   board.className='split-board';
   board.innerHTML=`
     <div class="split-whole">
       <img class="split-friend" src="${char(total)}" alt="${names[total]}">
       <div class="split-group">
-        <button type="button" class="split-landing" data-group="0"><span class="split-label">Starting blocks</span></button>
+        <button type="button" class="split-landing" data-group="0"><span class="split-label">Starting blocks</span><span class="split-merge-icon" aria-hidden="true" hidden>
+          <svg viewBox="0 0 120 48" fill="none">
+            <rect x="4" y="15" width="20" height="20" rx="4" fill="#59b7e6" stroke="#164775" stroke-width="2"/>
+            <rect x="96" y="15" width="20" height="20" rx="4" fill="#4685c2" stroke="#164775" stroke-width="2"/>
+            <rect x="48" y="6" width="24" height="36" rx="5" fill="#ffd35e" stroke="#164775" stroke-width="2"/>
+            <path d="M48 24h24M27 25h15m-6-6 6 6-6 6m57-6H78m6-6-6 6 6 6" stroke="#164775" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span></button>
         <div class="split-units"></div>
       </div>
     </div>
     <div class="split-group split-sky">
-      <button type="button" class="split-landing" data-group="1"><span class="split-label">Sky</span></button>
+      <button type="button" class="split-landing" data-group="1"><span class="split-label"></span></button>
       <div class="split-units"></div>
     </div>
     <div class="split-group split-water">
-      <button type="button" class="split-landing" data-group="2"><span class="split-label">Water</span></button>
+      <button type="button" class="split-landing" data-group="2"><span class="split-label"></span></button>
       <div class="split-units"></div>
     </div>
     <div class="split-footer">
       <span class="split-compare" role="img" hidden></span>
       <div class="split-equation" aria-live="polite"></div>
-      <button type="button" class="split-join" hidden>Join the blocks</button>
-      <button type="button" class="split-retry" hidden>Try another way</button>
-      <button type="button" class="split-next" hidden>Continue</button>
     </div>`;
   f.append(board);
   const landings=[...board.querySelectorAll('.split-landing')];
@@ -103,11 +115,9 @@ function startSplit(){
     row.parentElement.append(sprite);
     return sprite;
   });
+  const mergeIcon=board.querySelector('.split-merge-icon');
   const equation=board.querySelector('.split-equation');
   const compare=board.querySelector('.split-compare');
-  const join=board.querySelector('.split-join');
-  const retry=board.querySelector('.split-retry');
-  const next=board.querySelector('.split-next');
   const blockLabel=index=>L10.tr('Block')+' '+(index+1);
   const blocks=ownership.map((_,index)=>{
     const button=document.createElement('button');
@@ -137,7 +147,7 @@ function startSplit(){
     });
     button.addEventListener('pointermove',event=>{
       if(event.pointerId!==pointer)return;
-      if(!held&&Math.hypot(event.clientX-origin.x,event.clientY-origin.y)>=5){
+      if(!held&&Math.hypot(event.clientX-origin.x,event.clientY-origin.y)>=dragActivationDistance(event.pointerType)){
         dragged=true;
         clearTimeout(timer);
       }
@@ -179,6 +189,7 @@ function startSplit(){
   function render(){
     const counts=sizes();
     const [whole,sky,water]=counts;
+    const ready=!reunited&&!whole&&sky>0&&water>0;
     const position=[0,0,0];
     blocks.forEach((block,index)=>{
       const group=ownership[index];
@@ -195,18 +206,23 @@ function startSplit(){
       block.disabled=reunited;
     });
     board.classList.toggle('choosing-landing',selected.size>0);
-    board.classList.toggle('reunited',reunited);
+    board.classList.toggle('ready-to-join',ready);
+    board.dataset.missing=!reunited&&sky&&!water?'water':!reunited&&water&&!sky?'sky':'';
+    mergeIcon.hidden=!ready;
     landings.forEach((landing,i)=>{
       const label=['Starting blocks','Sky','Water'][i];
-      landing.querySelector('.split-label').textContent=L10.tr(label)+' · '+[whole,sky,water][i];
-      landing.disabled=reunited||![...selected].some(block=>ownership[block]!==i);
+      const name=L10.tr(label)+' · '+[whole,sky,water][i];
+      const symbol=['','☁','≈'][i];
+      landing.querySelector('.split-label').textContent=(symbol?symbol+'  ':'')+name;
+      landing.dataset.slot=String(i>0&&!reunited&&![whole,sky,water][i]);
+      landing.setAttribute('aria-label',ready&&i===0?L10.tr('Join the blocks'):name);
+      landing.disabled=reunited||!(ready&&i===0)&&![...selected].some(block=>ownership[block]!==i);
     });
     compare.hidden=reunited||!sky||!water;
     if(!compare.hidden){
       compare.textContent=`${sky} ${sky===water?'=':sky>water?'>':'<'} ${water}`;
       compare.setAttribute('aria-label',L10.tr(sky===water?'The sky and the water have the same number of blocks.':sky>water?'The sky has more blocks.':'The water has more blocks.'));
     }
-    const ready=!whole&&sky>0&&water>0;
     wholeFriend.classList.toggle('part-view',ready||joining);
     if(!joining){
       partFriends.forEach((sprite,index)=>{
@@ -225,9 +241,6 @@ function startSplit(){
         if(sprite.complete&&sprite.naturalWidth){sprite.onload=null;appear();}
       });
     }
-    join.hidden=reunited||!ready;
-    retry.hidden=!reunited||total<4;
-    next.hidden=!reunited;
     equation.textContent=reunited?`${lastSplit[0]} + ${lastSplit[1]} = ${total}`:
       ready?`${sky} + ${water} = ${total}`:`${total}`;
     progress(round*2+Number(ready||reunited));
@@ -235,10 +248,24 @@ function startSplit(){
 
   function moveTo(indices,group){
     if(reunited)return;
-    const transfer=indices.filter(index=>ownership[index]!==group);
-    if(!transfer.length)return;
+    const eligible=indices.filter(index=>ownership[index]!==group);
+    if(!eligible.length)return;
+    const counts=sizes();
+    const other=3-group;
+    const transfer=group===0?eligible:eligible.filter(index=>{
+      if(!counts[other]&&counts[group])return false;
+      if(ownership[index]===other&&counts[other]===1)return false;
+      counts[ownership[index]]--;
+      counts[group]++;
+      return true;
+    });
+    if(!transfer.length){
+      if(group!==0)showSplitHint();
+      return;
+    }
     const origins=transfer.map(index=>blocks[index].getBoundingClientRect());
     rememberGesture('move');
+    rememberGesture('sky-water-split');
     transfer.forEach(index=>{ownership[index]=group});
     const [whole,sky,water]=sizes();
     selected.clear();
@@ -251,13 +278,16 @@ function startSplit(){
   }
 
   landings.forEach((landing,index)=>{
-    landing.onclick=()=>moveTo([...selected],index);
+    landing.onclick=()=>{
+      if(index===0&&!mergeIcon.hidden)return joinBlocks();
+      moveTo([...selected],index);
+    };
   });
-  join.onclick=async()=>{
-    if(join.hidden)return;
-    const [,sky,water]=sizes();
+
+  async function joinBlocks(){
+    const [whole,sky,water]=sizes();
+    if(reunited||whole||!sky||!water)return;
     lastSplit=[sky,water];
-    triedSplits.add(Math.min(sky,water));
     const origins=blocks.map(block=>block.getBoundingClientRect());
     ownership.fill(0);
     selected.clear();
@@ -265,7 +295,6 @@ function startSplit(){
     reunited=true;
     joining=true;
     render();
-    next.disabled=retry.disabled=true;
     const moving=blocks.map((block,index)=>CharacterMotion.hop(block,origins[index],index*36,820));
     const goal=wholeFriend.getBoundingClientRect();
     const linking=partFriends.map(sprite=>{
@@ -285,43 +314,38 @@ function startSplit(){
     const reveal=CharacterMotion.pop(wholeFriend);
     FX.good(wholeFriend,false,false);
     prompt(`Equals ${names[total]}!`);
-    await reveal;
-    if(board.isConnected)next.disabled=retry.disabled=false;
-  };
-  retry.onclick=()=>{
-    reunited=false;
-    render();
-    prompt('Can you split the blocks another way?');
-  };
-  next.onclick=()=>{
+    await Promise.all([reveal,wait(1550)]);
+    if(!board.isConnected)return;
     round++;
     if(round<rounds.length)startSplit();
     else end();
-  };
+  }
 
   prompt('Split the blocks between the sky and the water!');
   render();
-  gestureHint(board,()=>{
-    if(reunited)return !retry.hidden&&triedSplits.size===1?retry:next;
+  showSplitHint=gestureHint(board,()=>{
+    if(reunited)return null;
+    if(!mergeIcon.hidden)return landings[0];
+
     const [whole,sky,water]=sizes();
-    const preferred=sky<=water?1:2;
-    const destination=source=>landings[source===preferred?3-preferred:preferred];
-    if(selected.size){
-      const chosen=[...selected];
-      const preferredLanding=destination(ownership[chosen[0]]);
-      return preferredLanding.disabled?landings.find(landing=>!landing.disabled):preferredLanding;
-    }
-    if(!join.hidden)return join;
     const source=whole?0:sky?1:2;
-    return {target:blocks[ownership.indexOf(source)],destination:destination(source)};
-  },{tutorial:'move'});
+    const destination=sky<=water?1:2;
+
+    if(selected.size){
+      const target=landings[destination];
+      if(!target.disabled&&(!(whole&&(!sky||!water))||[...selected].some(index=>ownership[index]===0)))return target;
+      if(!sky||!water)return {target:blocks[ownership.indexOf(source)],destination:target};
+      return landings.slice(1).find(landing=>!landing.disabled);
+    }
+    return {target:blocks[ownership.indexOf(source)],destination:landings[destination]};
+  },{tutorial:'sky-water-split'});
 }
 
 function end(){
   clear();
   progress(rounds.length*2);
   w.className='';
-  $('prompt').textContent='';
+  setVisualPrompt($('prompt'),'',2);
   Journey.complete(2,intro,()=>location.href='../day3/index.html');
 }
-$('home').onclick=()=>{stopSpeech();location.href='../index.html?map=1'};$('hintButton').onclick=()=>{if(storyPlaying||!f.querySelector('.split-board'))return;speak('Count the blocks in the sky and in the water.');showHint('.split-sky .split-landing,.split-water .split-landing')};$('sound').onclick=()=>{muted=!muted;Journey.set("muted",muted);$('sound').textContent=muted?'🔇':'🔊';if(muted)stopSpeech()};$('prompt').onclick=()=>{if(!storyPlaying)speak($('prompt').textContent)};$('sound').textContent=muted?'🔇':'🔊';</script><script src="../cinematic.js"></script><script>intro();</script></html>
+$('home').onclick=()=>{stopSpeech();location.href='../index.html?map=1'};$('hintButton').onclick=()=>{if(storyPlaying||!f.querySelector('.split-board'))return;showSplitHint()};$('sound').onclick=()=>{muted=!muted;Journey.set("muted",muted);$('sound').textContent=muted?'🔇':'🔊';if(muted)stopSpeech()};$('prompt').onclick=()=>{if(!storyPlaying)speak($('prompt').textContent)};$('sound').textContent=muted?'🔇':'🔊';</script><script src="../cinematic.js"></script><script>intro();</script></html>
