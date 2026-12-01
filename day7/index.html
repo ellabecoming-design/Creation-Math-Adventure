@@ -20,12 +20,17 @@ body{margin:0;overflow:hidden;color:#174773}#world{position:fixed;inset:0;backgr
 
 .seven-frame .counted-space{background:#e3fbe2;border-style:solid;border-color:#4d8d53}
 .seven-frame button:disabled{opacity:1}
-.ending-complete{justify-content:center}
-.ending-complete h1{margin:0;background:#fff4e8;border:3px solid #654197;color:#58378c;border-radius:20px;padding:7px 16px}
-.ending-medals{position:relative;z-index:2;display:flex;flex-wrap:wrap;justify-content:center;gap:5px;width:min(95%,960px);padding:8px 12px;border-radius:20px;background:#fffa}
-.ending .ending-medals .badgeInfo{padding:3px;margin:0;background:none;border:0;box-shadow:none;flex:0 1 12%}
-.ending .ending-medals .badgeInfo img{width:min(10vw,105px);height:min(17vh,132px);object-fit:contain}
-.ending-complete nav{justify-content:center}
+.ending::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,#111d3a9e,transparent 35%,#14243cae)}
+.ending-complete{display:grid;justify-items:center;align-content:center;gap:clamp(8px,2vh,22px);padding:8vh 3vw 3vh;isolation:isolate}
+.ending-complete::after{background:radial-gradient(ellipse at 50% 35%,#ffdd7330,transparent 52%),linear-gradient(180deg,#0a173686,#13152ccb)}
+.ending-complete h1{position:relative;top:auto;z-index:2;margin:0;max-width:90vw;padding:.18em .56em .23em;color:#fff5c9;font-size:clamp(24px,5.8vh,58px);line-height:1.06;text-shadow:0 3px 12px #0d1735;border-bottom:2px solid #f9cf76;animation:finale-title 1s ease both}
+.ending-medals{box-sizing:border-box;position:relative;z-index:2;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(14vw,100px),1fr));gap:clamp(4px,1vw,12px);width:min(93vw,1010px);padding:clamp(6px,1.6vh,16px) clamp(6px,1.8vw,18px);border:1px solid #ebc978;border-radius:20px;background:linear-gradient(140deg,#19284bf2,#111c37ed);box-shadow:0 10px 35px #061123a0}
+.ending .ending-medals .badgeInfo{display:grid;justify-items:center;align-content:start;gap:.35em;padding:3px;margin:0;color:#fff3cc;background:none;border:0;box-shadow:none;min-width:0;font-size:clamp(10px,2.1vh,19px);line-height:1.12;animation:finale-medal .7s ease both;animation-delay:var(--medal-delay)}
+.ending .ending-medals .badgeInfo img{width:100%;height:clamp(32px,15vh,134px);object-fit:contain;filter:drop-shadow(0 3px 11px #ffe6a94a)}
+.ending-complete nav{z-index:2;justify-content:center}
+@keyframes finale-title{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes finale-medal{from{opacity:0;transform:translateY(14px) scale(.85)}70%{opacity:1;transform:scale(1.06)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.ending-complete h1,.ending .ending-medals .badgeInfo{animation:none}}
 </style></head><body><div id="world"><div id="stageTitle">DAY 7 · GOD RESTED</div><header><button id="home">⌂</button><button id="sound">🔊</button><button id="hintButton">?</button><div id="progress"></div></header><div id="prompt"></div><div id="field"></div><button id="skip" hidden aria-label="Skip">➜</button></div><link rel="stylesheet" href="../game-controls.css"><script src="../game-controls.js"></script><script src="../game-audio.js"></script><script src="../localize.js"></script><script src="../speech.js"></script><script src="../celebrate.js"></script><script src="../journey.js"></script><script src="../prompt-visuals.js"></script><script src="../gesture-hint.js"></script><script src="../trace-number.js"></script><script src="../character-motion.js"></script><script>
 const $=id=>document.getElementById(id),f=$('field'),wait=ms=>new Promise(r=>setTimeout(r,ms)),names=['Zero','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten'],char=n=>'../characters/'+String(n).padStart(2,'0')+'.png',shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};let run=0,busy=false,story=false,hintLine='',muted=Journey.get('muted',false);function prompt(t){setVisualPrompt($('prompt'),t,7);return speak(t)}function img(n){let i=document.createElement('img');i.src=char(n);i.alt=names[n];return i}function labeled(n){let w=document.createElement('div');w.className='numFriend';let label=document.createElement('span');label.textContent=n;w.append(img(n),label);return w}function opening(){run++;stopSpeech();f.replaceChildren();setVisualPrompt($('prompt'),'',7);Journey.progress(0,total);let e=document.createElement('div');e.id='cinematic';e.className='cin7';e.innerHTML=`<div class="oldWorld"></div><div class="newWorld"></div><div class="goldLight"></div><img class="traveler" src="${char(7)}"><div class="cinTitle">DAY 7<br><span>God Rested</span></div><button class="skipScene" aria-label="Skip">➜</button>`;document.body.append(e);let done=false;function next(){if(done)return;done=true;clearTimeout(timer);traceDayNumber(7,()=>{e.remove();tell()},e)}let timer=setTimeout(next,6200);e.querySelector('button').onclick=next}async function tell(){let t=++run;story=true;$('skip').hidden=false;f.replaceChildren();for(let line of ['God finished His work.','On the seventh day, God rested.','God blessed the seventh day.','He made it a special day.']){if(t!==run)return;if(line==='On the seventh day, God rested.')GameAudio.cue('rest');await Promise.all([prompt(line),wait(3300)])}if(t!==run)return;let i=img(7);i.style.height='40vh';f.append(i);await Promise.all([prompt('Here comes Seven!'),wait(1800)]);if(t===run)start()}
 function action(label,handler){
@@ -275,18 +280,18 @@ async function ending(){
     if(previous){
       previous.before(image);
       if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
-        await previous.animate([{opacity:1},{opacity:0}],{duration:460,fill:'forwards'}).finished;
+        await previous.animate([{opacity:1},{opacity:0}],{duration:800,fill:'forwards'}).finished;
       }
       previous.remove();
     }
     previous=image;
     title.textContent=day<7?'Day '+day:'';
-    if(day<7)await wait(1250);
+    if(day<7)await wait(2350);
   }
   GameAudio.cue('rest');
   await Promise.all([
     speak('God saw that all He had made was very good. On the seventh day, He rested.'),
-    wait(4300)
+    wait(5200)
   ]);
   title.textContent=L10.tr('Adventure complete! Great job!');
   const medals=document.createElement('div');
@@ -294,6 +299,7 @@ async function ending(){
   for(let day=1;day<=7;day++){
     if(!Journey.get('day'+day+'Complete',false))continue;
     const medal=Journey.badge(day,true,'../',false);
+    medal.style.setProperty('--medal-delay',`${240+medals.children.length*240}ms`);
     medals.append(medal);
   }
   const nav=document.createElement('nav');
@@ -307,4 +313,4 @@ async function ending(){
   speak('Adventure complete! Great job!');
 
 }
-$('skip').onclick=start;$('home').onclick=()=>{stopSpeech();location.href='../index.html?map=1'};$('sound').textContent=muted?'🔇':'🔊';$('sound').onclick=()=>{muted=!muted;Journey.set('muted',muted);$('sound').textContent=muted?'🔇':'🔊';if(muted)stopSpeech()};$('hintButton').onclick=()=>{if(story||busy)return;speak(hintLine)};opening();</script></body></html>
+$('skip').onclick=start;$('home').onclick=()=>{stopSpeech();location.href='../index.html?map=1'};$('sound').textContent=muted?'🔇':'🔊';$('sound').onclick=()=>{muted=!muted;Journey.set('muted',muted);$('sound').textContent=muted?'🔇':'🔊';if(muted)stopSpeech()};$('hintButton').onclick=()=>{if(!story&&!busy)replayGestureHint()};opening();</script></body></html>

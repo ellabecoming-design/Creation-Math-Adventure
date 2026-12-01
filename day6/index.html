@@ -98,7 +98,7 @@ const $=id=>document.getElementById(id),f=$('field'),wait=ms=>new Promise(r=>set
 cast.className='story-cast';
 f.append(cast);
 const placements=[
-  ['rabbit',15,70,11,2],['monkey',29,59,13,-2.5],['elephant',77,49,16,1.5],
+  ['rabbit',15,70,11,2],['monkey',29,59,13,-2.5],['elephant',77,44,13,1],
   ['lion',89,70,15,-2],['giraffe',16,50,23,1],['zebra',81,88,16,2.5]
 ];
 placements.forEach(args=>placeOnGrass(cast,...args));
@@ -157,7 +157,7 @@ function print(kind){
   image.alt='';
   return image;
 }
-function trail(n){let k=trackRounds[round-3]||pick(kinds),board=document.createElement('div');board.className='trailBoard';f.append(board);let pet=img(k);pet.className='trailPet';pet.style.translate='-50% -50%';pet.style.left='9%';board.append(pet);let sample=document.createElement('div');sample.className='trailSample';sample.append(print(k));board.append(sample);let goal=document.createElement('div');goal.className='trailGoal';goal.textContent='★';board.append(goal);let step=0,correct=null,t=run;prompt('Follow the '+k+' footprints!');function next(){if(t!==run)return;board.querySelectorAll('.trackChoice:not(.visited)').forEach(e=>e.remove());let choices=shuffle([k,...shuffle(kinds.filter(x=>x!==k)).slice(0,GameSettings.get('difficulty','normal')==='easy'?1:GameSettings.get('difficulty','normal')==='hard'?3:2)]);choices.forEach((v,i)=>{let e=button('trackChoice',v+' footprint');e.style.left=(24+step*54/Math.max(1,n-1))+'%';e.style.top=(21+i*58/Math.max(1,choices.length-1))+'%';e.append(print(v));board.append(e);if(v===k)correct=e;e.onclick=async()=>{if(busy||t!==run)return;if(v!==k){FX.bad(e);return}busy=true;FX.move();e.classList.add('visited');e.disabled=true;board.querySelectorAll('.trackChoice:not(.visited)').forEach(x=>x.remove());pet.style.left=e.style.left;pet.style.top=e.style.top;await wait(650);if(t!==run)return;step++;if(step===n){pet.style.left='91%';pet.style.top='50%';await wait(750);if(t===run)success(board,n,false)}else{busy=false;next()}}});gestureHint(board,()=>!busy&&correct,{tutorial:'follow-footprints',glow:()=>correct})}next();hint=()=>glow(correct)}
+function trail(n){let k=trackRounds[round-3]||pick(kinds),board=document.createElement('div');board.className='trailBoard';f.append(board);let pet=img(k);pet.className='trailPet';pet.style.translate='-50% -50%';pet.style.left='9%';board.append(pet);let sample=document.createElement('div');sample.className='trailSample';sample.append(print(k));board.append(sample);let goal=document.createElement('div');goal.className='trailGoal';goal.textContent='★';board.append(goal);let step=0,correct=null,t=run;prompt('Follow the '+k+' footprints!');function next(){if(t!==run)return;board.querySelectorAll('.trackChoice:not(.visited)').forEach(e=>e.remove());let choices=shuffle([k,...shuffle(kinds.filter(x=>x!==k)).slice(0,GameSettings.get('difficulty','normal')==='easy'?1:GameSettings.get('difficulty','normal')==='hard'?3:2)]);choices.forEach((v,i)=>{let e=button('trackChoice',v+' footprint');e.style.left=(24+step*54/Math.max(1,n-1))+'%';e.style.top=(21+i*58/Math.max(1,choices.length-1))+'%';e.append(print(v));board.append(e);if(v===k)correct=e;e.onclick=async()=>{if(busy||t!==run)return;if(v!==k){FX.bad(e);return}busy=true;FX.move();e.classList.add('visited');e.disabled=true;board.querySelectorAll('.trackChoice:not(.visited)').forEach(x=>x.remove());pet.style.left=e.style.left;pet.style.top=e.style.top;await wait(1100);if(t!==run)return;step++;if(step===n){pet.style.left='91%';pet.style.top='50%';await wait(750);if(t===run)success(board,n,false)}else{busy=false;next()}}});gestureHint(board,()=>!busy&&correct,{tutorial:'follow-footprints',initial:step===0})}next();hint=()=>glow(correct)}
 function pairs(){
   const pairs=[...shuffle(kinds).map(kind=>[kind,kind]),['person1','person2']];
   const optionCount=GameSettings.get('difficulty','normal')==='easy'?2:3;
@@ -246,7 +246,7 @@ function pairs(){
     choicesZone.replaceChildren(choicesTitle,choices);
     board.hidden=false;
     hint=()=>glow(sample);
-    gestureHint(board,()=>!busy&&{target:choices,mode:'choose'},{tutorial:'match-partners'});
+    gestureHint(board,()=>!busy&&{target:choices,mode:'choose'},{tutorial:'match-partners',initial:count===0});
     prompt('Find this friend’s partner!');
   }
 
@@ -270,9 +270,9 @@ async function pairFinale(){
   f.replaceChildren(cast);
   Journey.progress(total,total);
   const groupPositions=[
-    ['giraffe',18,49,19],['lion',83,52,12],['monkey',34,59,11],
-    ['rabbit',17,68,10],['person1',72,73,20],['zebra',86,80,15],
-    ['elephant',75,46,13]
+    ['giraffe',18,49,19],['lion',88,60,11],['monkey',34,59,11],
+    ['rabbit',17,68,10],['person1',72,78,19],['zebra',86,90,14],
+    ['elephant',76,42,12]
   ];
   for(const [kind,x,y,height] of groupPositions){
     const partner=kind==='person1'?'person2':kind;
@@ -292,4 +292,4 @@ async function pairFinale(){
 }
 async function success(p,n,share){busy=true;let t=run;FX.good(p,true);await wait(400);if(t!==run)return;let r=document.createElement('div');r.className='reward';function add(n){let i=document.createElement('img');i.src=char(n);r.append(i)}function sign(s){let e=document.createElement('strong');e.textContent=s;r.append(e)}if(share){add(n*2);sign('=');add(n);sign('+');add(n)}else add(n);document.body.append(r);
   [...r.querySelectorAll('img')].forEach((friend,index)=>CharacterMotion.pop(friend,index*80));
-  await Promise.all([prompt(share?`${names[n*2]} equals ${names[n]} plus ${names[n]}!`:''),wait(2400)]);r.remove();if(t===run){round++;question()}}$('skip').onclick=start;$('home').onclick=()=>{stopSpeech();location.href='../index.html?map=1'};$('sound').textContent=muted?'🔇':'🔊';$('sound').onclick=()=>{muted=!muted;Journey.set('muted',muted);$('sound').textContent=muted?'🔇':'🔊';if(muted)stopSpeech()};$('hintButton').onclick=()=>{if(story||busy)return;hint();speak(round<3?'Count the empty spaces.':round<6?'Look at the shape of the footprints.':'Look at this friend. Who is the partner?')};opening();</script></body></html>
+  await Promise.all([prompt(share?`${names[n*2]} equals ${names[n]} plus ${names[n]}!`:''),wait(3000)]);r.remove();if(t===run){round++;question()}}$('skip').onclick=start;$('home').onclick=()=>{stopSpeech();location.href='../index.html?map=1'};$('sound').textContent=muted?'🔇':'🔊';$('sound').onclick=()=>{muted=!muted;Journey.set('muted',muted);$('sound').textContent=muted?'🔇':'🔊';if(muted)stopSpeech()};$('hintButton').onclick=()=>{if(!story&&!busy)replayGestureHint()};opening();</script></body></html>

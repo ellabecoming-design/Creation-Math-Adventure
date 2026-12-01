@@ -280,7 +280,7 @@ function startSplit(){
       finishingSplit=true;
       render();
       const line=`${names[sky]} plus ${names[water]} equals ${names[total]}!`;
-      Promise.all([prompt(line),wait(1150)]).then(()=>{if(board.isConnected)joinBlocks()});
+      Promise.all([prompt(line),wait(2100)]).then(()=>{if(board.isConnected)joinBlocks()});
     }
     else if(!whole)prompt('Leave at least one block in the sky and one in the water!');
   }

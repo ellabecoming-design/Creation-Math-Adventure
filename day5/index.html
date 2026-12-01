@@ -20,7 +20,7 @@
 .goal-animal.done img{filter:none}
 .goal-animal.done::after{content:"✓";position:absolute;right:-2px;bottom:-3px;background:#226347;color:white;border-radius:50%;font:700 clamp(9px,1.5vh,14px)/1 sans-serif;padding:1px 2px;text-shadow:none}
 
-.compare-board{display:grid;grid-template-rows:minmax(0,1fr) minmax(0,1fr) auto;gap:clamp(8px,2vh,18px);width:min(100%,1040px);height:min(100%,390px);padding:clamp(8px,2vh,20px);box-sizing:border-box}
+.compare-board{position:relative;display:grid;grid-template-rows:minmax(0,1fr) minmax(0,1fr) auto;gap:clamp(8px,2vh,18px);width:min(100%,1040px);height:min(100%,390px);padding:clamp(8px,2vh,20px);box-sizing:border-box}
 .compare-row{position:relative;display:grid;grid-template-columns:repeat(var(--compare-cols),minmax(0,1fr));align-items:center;justify-items:stretch;gap:clamp(2px,.65vw,9px);padding:clamp(5px,1.5vh,12px);min-width:0;min-height:0;background:#f2fbff;border:3px solid #a9d8ed;border-radius:18px}
 .compare-row:nth-child(2){background:#fff8e8;border-color:#f3d88b}
 .compare-slot{position:relative;display:grid;place-items:center;min-width:0;min-height:0;height:100%;border-radius:10px;border:1px dashed #29516f43;background:#668ca013;pointer-events:none}
@@ -43,24 +43,29 @@
 .compare-stage{display:grid;place-items:center;width:100%;height:100%;min-height:0}
 .compare-slot.picked{outline:3px solid #d28a23;outline-offset:-2px;background:#fff4b2}
 .compare-slot.paired{background:#e2faf1;border:2px solid #4b9e83;overflow:visible;opacity:1}
-.compare-row:first-child .compare-slot.paired::after{content:"";position:absolute;z-index:2;left:50%;top:100%;height:calc(clamp(8px,2vh,18px) + clamp(10px,3vh,24px) + 6px);border-inline-start:3px dashed #256e64;transform-origin:top;animation:compare-link .36s ease-out both;pointer-events:none}
+.compare-links{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}
+.compare-links line{stroke:#226955;stroke-width:4;stroke-dasharray:5 5;stroke-linecap:round;vector-effect:non-scaling-stroke;animation:pair-line .9s ease-out both}
+@keyframes pair-line{from{opacity:.04}to{opacity:1}}
+.compare-board .compare-label{grid-row:3;color:#174773;font-weight:800;text-align:center;font-size:clamp(14px,3vh,25px)}
+.compare-answer-controls{display:flex;justify-content:center;gap:1vw}
 .compare-slot.leftover{outline:3px solid #db9932;background:#fff4b2}
 .compare-answering .compare-row:has(.comparison-choice){outline:2px solid #e2bf75}
 .comparison-choice{position:absolute;inset:0;width:100%;border:0;border-radius:inherit;background:transparent;cursor:pointer;touch-action:manipulation}
 .compare-lesson .compare-row{pointer-events:none}
+.compare-lesson .compare-label{color:#744414;background:#fff0bf;border-radius:9px}
 .compare-lesson .relation-sign{justify-self:center;padding:3px 20px;background:#e9ffe8;border-radius:10px}
 .compare-lesson .example-answer{outline:3px solid #558e63}
 @keyframes compare-link{from{transform:scaleY(0);opacity:.15}to{transform:scaleY(1);opacity:1}}
-@media(prefers-reduced-motion:reduce){.compare-slot.paired::after{animation:none!important}}
+@media(prefers-reduced-motion:reduce){.compare-links line{animation:none}}
 </style></head><body><div id="world"><div class="scene" id="sea" style="background-image:url(assets/sea.webp)"></div><div class="scene" id="sky" style="background-image:url(assets/sky.webp)"></div><div id="stageTitle">DAY 5 · FISH AND BIRDS</div><header><button id="home">⌂</button><button id="sound">🔊</button><button id="hintButton">?</button><div id="progress"></div></header><div id="prompt"></div><div id="field"></div><button id="skip" hidden aria-label="Skip">➜</button></div><link rel="stylesheet" href="../game-controls.css"><script src="../game-controls.js"></script><script src="../game-audio.js"></script><script src="../localize.js"></script><script src="../speech.js"></script><script src="../celebrate.js"></script><script src="../journey.js"></script><script src="../paint.js"></script><script src="../prompt-visuals.js"></script><script src="../gesture-hint.js"></script><script src="../trace-number.js"></script><script src="../character-motion.js"></script><script>
-const $=id=>document.getElementById(id),f=$('field'),wait=ms=>new Promise(r=>setTimeout(r,ms)),char=n=>'../characters/'+String(n).padStart(2,'0')+'.png',names=['Zero','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten'],colors=['','#ed292f','#ff941f','#ffdc24','#65c832','#35c5e5','#5930ad','#a45bc9','#e832b5','#999','#fff'];let muted=Journey.get('muted',false),run=0,round=0,busy=false,story=false,hint=()=>{};const total=8;const rand=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[rand(0,a.length-1)];let deck=[];function makeDeck(){let d=[],used=new Set();for(let i=0;i<4;i++){let bird=i>=2,all=i%2===0,target=rand(...(GameSettings.get('difficulty','normal')==='easy'?[[1,3],[1,3],[2,4],[2,4]]:GameSettings.get('difficulty','normal')==='hard'?[[4,7],[4,7],[6,10],[6,10]]:[[1,4],[2,5],[4,10],[5,8]])[i]),color=pick(["Red","Blue","Yellow","Green"].slice(0,GameSettings.get('difficulty','normal')==='easy'?2:GameSettings.get('difficulty','normal')==='normal'?3:4));d.push({bird,all,target,color})}const modes=['more','less','equal','more'];for(let i=0;i<4;i++){let mode=modes[i],a,b,key;if(i===0){used.add('2:4');d.push({bird:false,pair:Math.random()<.5?[2,4]:[4,2],mode});continue}do{a=rand(1,GameSettings.get('difficulty','normal')==='easy'?5:10);b=mode==='equal'?a:rand(1,GameSettings.get('difficulty','normal')==='easy'?5:10);key=[Math.min(a,b),Math.max(a,b)].join(':')}while((mode!=='equal'&&(a===b||(GameSettings.get('difficulty','normal')==='easy'&&Math.abs(a-b)<2)))||used.has(key));used.add(key);d.push({bird:i%2===1,pair:Math.random()<.5?[a,b]:[b,a],mode})}return d}function scene(s){for(let id of ['sea','sky'])$(id).classList.toggle('on',s===id)}function prompt(t){const heading=$('prompt');heading.classList.remove('picture-goal','compare-prompt');setVisualPrompt(heading,t,5);return speak(t)}function animal(kind){let im=document.createElement('img');im.src='assets/'+kind+'.webp';im.alt=kind;return im}function creature(kind,i,fn){let b=document.createElement('button');b.className='creature';b.style.left='0';b.style.top='0';b.append(animal(kind));b.onclick=()=>fn(b);f.append(b);return b}
+const $=id=>document.getElementById(id),f=$('field'),wait=ms=>new Promise(r=>setTimeout(r,ms)),char=n=>'../characters/'+String(n).padStart(2,'0')+'.png',names=['Zero','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten'],colors=['','#ed292f','#ff941f','#ffdc24','#65c832','#35c5e5','#5930ad','#a45bc9','#e832b5','#999','#fff'];let muted=Journey.get('muted',false),run=0,round=0,busy=false,story=false,hint=()=>{};const total=8;const rand=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[rand(0,a.length-1)];let deck=[];function makeDeck(){let d=[],used=new Set();for(let i=0;i<4;i++){let bird=i>=2,all=i%2===0,target=rand(...(GameSettings.get('difficulty','normal')==='easy'?[[1,3],[1,3],[2,4],[2,4]]:GameSettings.get('difficulty','normal')==='hard'?[[4,7],[4,7],[6,10],[6,10]]:[[1,4],[2,5],[4,10],[5,8]])[i]),color=pick(["Red","Blue","Yellow","Green"].slice(0,GameSettings.get('difficulty','normal')==='easy'?2:GameSettings.get('difficulty','normal')==='normal'?3:4));d.push({bird,all,target,color})}const modes=['more','less','equal','more'];for(let i=0;i<4;i++){let mode=modes[i],a,b,key;if(i===0){used.add('2:4');d.push({bird:false,pair:Math.random()<.5?[2,4]:[4,2],mode});continue}do{a=rand(1,GameSettings.get('difficulty','normal')==='easy'?5:10);b=mode==='equal'&&Math.random()<.65?a:rand(1,GameSettings.get('difficulty','normal')==='easy'?5:10);key=[Math.min(a,b),Math.max(a,b)].join(':')}while((mode!=='equal'&&(a===b||(GameSettings.get('difficulty','normal')==='easy'&&Math.abs(a-b)<2)))||used.has(key));used.add(key);d.push({bird:i%2===1,pair:Math.random()<.5?[a,b]:[b,a],mode})}return d}function scene(s){for(let id of ['sea','sky'])$(id).classList.toggle('on',s===id)}function prompt(t){const heading=$('prompt');heading.classList.remove('picture-goal','compare-prompt');setVisualPrompt(heading,t,5);return speak(t)}function animal(kind){let im=document.createElement('img');im.src='assets/'+kind+'.webp';im.alt=kind;return im}function creature(kind,i,fn){let b=document.createElement('button');b.className='creature';b.style.left='0';b.style.top='0';b.append(animal(kind));b.onclick=()=>fn(b);f.append(b);return b}
 function moveCreatures(buttons, bird){
   const token=run, questionRound=round;
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   const columns=Math.min(5,Math.ceil(Math.sqrt(buttons.length*1.8)));
   const rows=Math.ceil(buttons.length/columns);
   const states=buttons.map((button,index)=>({
-    button,index,phase:Math.random()*Math.PI*2,period:8+Math.random()*4,
+    button,index,phase:Math.random()*Math.PI*2,period:14+Math.random()*6,
     direction:index%2?1:-1
   }));
   let elapsed=0, last=performance.now();
@@ -106,7 +111,7 @@ function opening(){$('world').classList.remove('rising');f.classList.remove('ris
     f.append(sprite);
   });
 }
-async function tell(){let t=++run;story=true;$('skip').hidden=false;let lines=[['sea','On the fifth day, God made living creatures in the sea.'],['sea','Look! Fish are swimming!'],['sky','God made birds to fly in the sky.'],['sky','God blessed them. God saw that it was good.'],['','This was the fifth day.']];let previous=null;for(let [s,line] of lines){if(t!==run)return;if(previous==='sea'&&s==='sky'){ let world=$('world');world.classList.add('rising');f.classList.add('rising');storyAnimals('sky');GameAudio.cue('breeze');setVisualPrompt($('prompt'),'',5); await Promise.all([(async()=>{await wait(3800);if(t===run){GameAudio.cue('birds');await prompt(line)}})(),wait(9000)]);if(t!==run)return;scene('sky');world.classList.remove('rising');f.classList.remove('rising');f.querySelectorAll('.storyFish').forEach(b=>b.remove());previous='sky';continue;}else scene(s);if(s!==previous){f.replaceChildren();if(s){storyAnimals(s);if(s==='sea')GameAudio.cue('water')}previous=s}await Promise.all([prompt(line),wait(s==='sea'?2400:s==='sky'?5500:3000)])}if(t===run){f.replaceChildren();let im=document.createElement('img');im.className='hero';im.src=char(5);f.append(im);await Promise.all([prompt('Here comes Five!'),wait(1400)]);if(t===run)start()}}function start(){GameAudio.stopCue();$('world').classList.remove('rising');f.classList.remove('rising');run++;stopSpeech();story=false;$('skip').hidden=true;round=0;introducedComparisons.clear();deck=makeDeck();question()}function question(){busy=false;hint=()=>{};f.replaceChildren();Journey.progress(round,total);if(round===total){scene('');Journey.complete(5,opening,()=>location.href="../day6/index.html");return}if(round<4){if(deck[round].all)paintGame();else countGame()}else compareGame();}const animalColors=['Red','Blue','Yellow','Green'];
+async function tell(){let t=++run;story=true;$('skip').hidden=false;let lines=[['sea','On the fifth day, God made living creatures in the sea.'],['sea','Look! Fish are swimming!'],['sky','God made birds to fly in the sky.'],['sky','God blessed them. God saw that it was good.'],['','This was the fifth day.']];let previous=null;for(let [s,line] of lines){if(t!==run)return;if(previous==='sea'&&s==='sky'){ let world=$('world');world.classList.add('rising');f.classList.add('rising');storyAnimals('sky');GameAudio.cue('breeze');setVisualPrompt($('prompt'),'',5); await Promise.all([(async()=>{await wait(3800);if(t===run){GameAudio.cue('birds');await prompt(line)}})(),wait(9000)]);if(t!==run)return;scene('sky');world.classList.remove('rising');f.classList.remove('rising');f.querySelectorAll('.storyFish').forEach(b=>b.remove());previous='sky';continue;}else scene(s);if(s!==previous){f.replaceChildren();if(s){storyAnimals(s);if(s==='sea')GameAudio.cue('water')}previous=s}await Promise.all([prompt(line),wait(s==='sea'?2400:s==='sky'?5500:3000)])}if(t===run){f.replaceChildren();let im=document.createElement('img');im.className='hero';im.src=char(5);f.append(im);await Promise.all([prompt('Here comes Five!'),wait(1400)]);if(t===run)start()}}function start(){GameAudio.stopCue();$('world').classList.remove('rising');f.classList.remove('rising');run++;stopSpeech();story=false;$('skip').hidden=true;round=0;comparisonExampleShown=false;deck=makeDeck();question()}function question(){busy=false;hint=()=>{};f.replaceChildren();Journey.progress(round,total);if(round===total){scene('');Journey.complete(5,opening,()=>location.href="../day6/index.html");return}if(round<4){if(deck[round].all)paintGame();else countGame()}else compareGame();}const animalColors=['Red','Blue','Yellow','Green'];
 function showAnimalGoal(line, target, kind, neutral){
   prompt(line);
   const heading=$('prompt');
@@ -265,7 +270,8 @@ for(let i=0;i<amount;i++){
   },register);
 }
 hint=()=>speak('Count the colored animals one by one. How many more do you need?');gestureHint(grid,()=>!busy&&{target:grid.querySelector('.paintAnimal:not(.painted) img'),mode:'rub'},{tutorial:'brush',glow:action=>action.target?.closest('.paintAnimal')})}
-function countGame(){let {bird,target,all,color}=deck[round],base=bird?'bird':'fish',kind=base+color,other=pick(["Red","Blue","Yellow","Green"].slice(0,GameSettings.get('difficulty','normal')==='easy'?2:GameSettings.get('difficulty','normal')==='normal'?3:4).filter(c=>c!==color).map(c=>base+c));scene(bird?'sky':'sea');let line=all?`Find ${names[target].toLowerCase()} ${bird?'birds':'fish'}!`:`Find ${names[target].toLowerCase()} ${color.toLowerCase()} ${bird?'birds':'fish'}!`;const slots=showAnimalGoal(line,target,kind,all);let kinds=Array(target).fill(kind).concat(all?Array.from({length:rand(2,4)},()=>pick(['Red','Blue','Yellow','Green'].map(c=>base+c))):Array(Math.min(2,10-target)).fill(other));kinds.sort(()=>Math.random()-.5);const addAnimal=animalCounter(target,slots,false);let buttons=[];kinds.forEach((k,i)=>buttons.push(creature(k,i,b=>{if(busy||b.disabled)return;if(!all&&k!==kind){FX.bad(b);return}b.disabled=true;b.classList.add('found');addAnimal(b)})));moveCreatures(buttons,bird);const nextAnimal=()=>buttons.find(b=>!b.disabled);hint=()=>{const slot=slots.find(slot=>!slot.classList.contains('done'));if(slot)showHintElement(slot)};gestureHint(f,()=>!busy&&buttons[0].isConnected&&nextAnimal()&&{target:f,mode:'choose'},{tutorial:all?'find-animals':'find-animal-color'})}function showHintElement(b){b.classList.add('hintGlow');setTimeout(()=>b.classList.remove('hintGlow'),1200)}function relationGroup(base,count,pick=false){
+function countGame(){let {bird,target,all,color}=deck[round],base=bird?'bird':'fish',kind=base+color,other=pick(["Red","Blue","Yellow","Green"].slice(0,GameSettings.get('difficulty','normal')==='easy'?2:GameSettings.get('difficulty','normal')==='normal'?3:4).filter(c=>c!==color).map(c=>base+c));scene(bird?'sky':'sea');let line=all?`Find ${names[target].toLowerCase()} ${bird?'birds':'fish'}!`:`Find ${names[target].toLowerCase()} ${color.toLowerCase()} ${bird?'birds':'fish'}!`;const slots=showAnimalGoal(line,target,kind,all);let kinds=Array(target).fill(kind).concat(all?Array.from({length:rand(2,4)},()=>pick(['Red','Blue','Yellow','Green'].map(c=>base+c))):Array(Math.min(2,10-target)).fill(other));kinds.sort(()=>Math.random()-.5);const addAnimal=animalCounter(target,slots,false);let buttons=[];kinds.forEach((k,i)=>buttons.push(creature(k,i,b=>{if(busy||b.disabled)return;if(!all&&k!==kind){FX.bad(b);return}b.disabled=true;b.classList.add('found');addAnimal(b)})));moveCreatures(buttons,bird);const nextAnimal=()=>buttons.find(b=>!b.disabled);const findGuide=()=>buttons.filter(button=>!button.disabled&&(all||button.querySelector('img').alt===kind));
+gestureHint(f,()=>!busy&&nextAnimal()&&{target:f,points:findGuide()},{tutorial:all?'find-animals':'find-animal-color',highlight:false})}function relationGroup(base,count,pick=false){
   const group=document.createElement('span');
   group.className=pick?'relation-group example-pick':'relation-group';
   for(let i=0;i<count;i++){
@@ -283,19 +289,7 @@ function relationSign(text){
   return sign;
 }
 
-function showComparisonCue(base,mode){
-  const heading=$('prompt');
-  heading.classList.add('compare-prompt');
-  const cue=document.createElement('span');
-  cue.className='compare-example';
-  cue.setAttribute('aria-hidden','true');
-  const same=mode==='equal';
-  cue.append(relationGroup(base,same?2:1,same||mode==='less'),
-    relationSign(same?'=':'·'),relationGroup(base,same?2:3,same||mode==='more'));
-  heading.prepend(cue);
-}
-
-const introducedComparisons=new Set();
+let comparisonExampleShown=false;
 
 function comparisonBoard(base,counts){
   const board=document.createElement('div');
@@ -335,112 +329,158 @@ function markPair(first,second){
   }
 }
 
-async function teachComparison(stage,base,mode,reversed){
-  const counts=mode==='equal'?[2,2]:reversed?[3,1]:[1,3];
-  const {board,rows}=comparisonBoard(base,counts);
-  board.classList.add('compare-lesson');
-  stage.replaceChildren(board);
-  const label=mode==='equal'?'Are the groups the same?':
-    `Which group has ${mode==='less'?'fewer':'more'} ${base==='fish'?'fish':'birds'}?`;
-  await Promise.all([prompt('Match one animal in each group.'),wait(750)]);
-  for(let i=0;i<Math.min(...counts);i++){
-    if(!board.isConnected)return;
-    markPair(rows[0].fish[i],rows[1].fish[i]);
-    FX.move();
-    await wait(430);
-  }
-  if(!board.isConnected)return;
-  if(mode==='equal'){
-    board.append(relationSign('='));
-    await Promise.all([prompt('None left. The groups are the same!'),wait(1400)]);
-  }else{
-    const larger=counts[0]>counts[1]?0:1;
-    rows[larger].fish.slice(Math.min(...counts)).forEach(fish=>fish.classList.add('leftover'));
-    await Promise.all([prompt('This group has more. Look at the animals left over!'),wait(1250)]);
-    rows[1-larger].row.classList.add('example-answer');
-    await Promise.all([prompt('The other group has fewer.'),wait(1100)]);
-  }
-  if(board.isConnected){
-    if(mode==='more'){
-      rows.forEach(({row})=>row.classList.remove('example-answer'));
-      rows[counts[0]>counts[1]?0:1].row.classList.add('example-answer');
-    }
-    await Promise.all([prompt(label),wait(800)]);
-  }
-}
-
 async function compareGame(){
   const {bird,pair,mode}=deck[round];
   const base=bird?'bird':'fish';
-  const label=mode==='equal'?'Are the groups the same?':
-    `Which group has ${mode==='less'?'fewer':'more'} ${bird?'birds':'fish'}?`;
-  scene(bird?'sky':'sea');
   const stage=document.createElement('div');
   stage.className='compare-stage';
+  scene(bird?'sky':'sea');
   f.append(stage);
-  const reversed=pair[0]<pair[1];
-  if(!introducedComparisons.has(mode)){
-    introducedComparisons.add(mode);
+  const {board,rows}=comparisonBoard(base,pair);
+  stage.append(board);
+  const ns='http://www.w3.org/2000/svg';
+  const overlay=document.createElementNS(ns,'svg');
+  overlay.classList.add('compare-links');
+  overlay.setAttribute('viewBox','0 0 1000 1000');
+  overlay.setAttribute('preserveAspectRatio','none');
+  overlay.setAttribute('aria-hidden','true');
+  const label=document.createElement('div');
+  label.className='compare-label';
+  board.append(label,overlay);
+  const links=[];
+
+  function alignLinks(){
+    const layout=board.getBoundingClientRect();
+    if(!layout.width||!layout.height)return;
+    for(const {line,first,second} of links){
+      const top=first.getBoundingClientRect();
+      const bottom=second.getBoundingClientRect();
+      line.setAttribute('x1',1000*(top.left+top.width/2-layout.left)/layout.width);
+      line.setAttribute('y1',1000*(top.bottom-layout.top)/layout.height);
+      line.setAttribute('x2',1000*(bottom.left+bottom.width/2-layout.left)/layout.width);
+      line.setAttribute('y2',1000*(bottom.top-layout.top)/layout.height);
+    }
+  }
+
+  function connect(first,second){
+    markPair(first,second);
+    const line=document.createElementNS(ns,'line');
+    overlay.append(line);
+    links.push({line,first,second});
+    alignLinks();
+    FX.move();
+  }
+
+  const observer=new ResizeObserver(()=>{if(board.isConnected)alignLinks()});
+  observer.observe(board);
+  const onPageHide=()=>observer.disconnect();
+  window.addEventListener('pagehide',onPageHide,{once:true});
+
+  let selected=null;
+  let remaining=Math.min(...pair);
+  const available=index=>rows[index].fish.filter(cell=>!cell.disabled);
+  const questionText=mode==='equal'?'Do the groups have the same number?':
+    `Which group has ${mode==='less'?'fewer':'more'} ${bird?'birds':'fish'}?`;
+
+  function finishAnswer(target,index){
+    if(busy)return;
+    const valid=mode==='equal'?index===(pair[0]===pair[1]):
+      mode==='more'?pair[index]>pair[1-index]:pair[index]<pair[1-index];
+    if(!valid){FX.bad(target);return}
+    observer.disconnect();
+    window.removeEventListener('pagehide',onPageHide);
+    const relation=pair[0]===pair[1]?'equals':pair[0]>pair[1]?'is more than':'is less than';
+    success(target,pair,`${names[pair[0]]} ${relation} ${names[pair[1]]}.`);
+  }
+
+  async function compareResults(){
     busy=true;
-    await teachComparison(stage,base,mode,reversed);
-    if(!stage.isConnected)return;
+    clearGestureHint();
+    await wait(1250);
+    if(!board.isConnected)return;
+    rows.forEach(({fish})=>fish.filter(cell=>!cell.disabled).forEach(cell=>cell.classList.add('leftover')));
+    await wait(2200);
+    if(!board.isConnected)return;
+    label.textContent=L10.tr('Your turn');
+    prompt(questionText);
+    board.classList.add('compare-answering');
+    const answers=[];
+    rows.forEach(({fish})=>fish.forEach(cell=>{cell.disabled=true}));
+    if(mode==='equal'){
+      const controls=document.createElement('div');
+      controls.className='compare-answer-controls';
+      for(const equal of [true,false]){
+        const answer=document.createElement('button');
+        answer.type='button';
+        answer.className='compare-equal';
+        answer.append(relationGroup(base,2),relationSign(equal?'=':'≠'),relationGroup(base,equal?2:1));
+        answer.setAttribute('aria-label',L10.tr(equal?'Same amount':'Different amounts'));
+        answer.onclick=()=>finishAnswer(answer,equal);
+        controls.append(answer);
+        answers.push(answer);
+      }
+      label.replaceWith(controls);
+    }else{
+      rows.forEach(({row},index)=>{
+        const answer=document.createElement('button');
+        answer.type='button';
+        answer.className='comparison-choice';
+        answer.setAttribute('aria-label',L10.tr('Group')+' '+(index+1));
+        answer.onclick=()=>finishAnswer(row,index);
+        row.append(answer);
+        answers.push(answer);
+      });
+    }
+    busy=false;
+    gestureHint(board,()=>!busy&&{target:board,points:answers},{tutorial:'answer-comparison'});
+  }
+
+  for(const [index,{fish}] of rows.entries()){
+    fish.forEach(cell=>{
+      cell.onclick=()=>{
+        if(busy||!remaining||cell.disabled)return;
+        if(!selected||selected.index===index){
+          selected?.cell.classList.remove('picked');
+          selected?.cell.setAttribute('aria-pressed','false');
+          const same=selected?.cell===cell;
+          selected=same?null:{cell,index};
+          cell.classList.toggle('picked',!same);
+          cell.setAttribute('aria-pressed',String(!same));
+          return;
+        }
+        if(index===0)connect(cell,selected.cell);
+        else connect(selected.cell,cell);
+        selected=null;
+        remaining--;
+        if(!remaining)compareResults();
+      };
+    });
+  }
+
+  if(!comparisonExampleShown){
+    comparisonExampleShown=true;
+    busy=true;
+    board.classList.add('compare-lesson');
+    label.textContent=L10.tr('Watch one pair');
+    await Promise.all([prompt('Watch. One from this group and one from that group.'),wait(2300)]);
+    if(!board.isConnected)return;
+    connect(rows[0].fish[0],rows[1].fish[0]);
+    remaining--;
+    await wait(2300);
+    if(!board.isConnected)return;
+    board.classList.remove('compare-lesson');
     busy=false;
   }
 
-  const {board,rows}=comparisonBoard(base,pair);
-  stage.replaceChildren(board);
-  prompt('Match one animal in each group.');
-  let equalChoice=null;
-  const ask=()=>{
-    board.classList.add('compare-answering');
-    prompt(label);
-    showComparisonCue(base,mode);
-    rows.forEach(({row,fish},index)=>{
-      fish.forEach(cell=>{cell.disabled=true});
-      if(mode==='equal')return;
-      const answer=document.createElement('button');
-      answer.type='button';
-      answer.className='comparison-choice';
-      answer.setAttribute('aria-label',L10.tr('Group')+' '+(index+1));
-      answer.onclick=()=>answerGroup(index,answer);
-      row.append(answer);
-    });
-    if(mode==='equal'){
-      equalChoice=document.createElement('button');
-      equalChoice.type='button';
-      equalChoice.className='compare-equal';
-      equalChoice.append(relationGroup(base,2),relationSign('='),relationGroup(base,2));
-      equalChoice.setAttribute('aria-label',L10.tr('Same amount'));
-      equalChoice.onclick=()=>{if(!busy)success(equalChoice,pair,`${names[pair[0]]} equals ${names[pair[1]]}!`)};
-      board.append(equalChoice);
-    }
-  };
-  function answerGroup(index,answer){
-    if(busy)return;
-    const valid=mode==='more'?pair[index]>pair[1-index]:pair[index]<pair[1-index];
-    if(!valid){FX.bad(answer.parentElement);return}
-    success(answer.parentElement,pair,`${names[pair[0]]} is ${pair[0]>pair[1]?'more':'less'} than ${names[pair[1]]}.`);
-  }
-  busy=true;
-  rows.forEach(({fish})=>fish.forEach(cell=>{cell.disabled=true}));
-  await wait(500);
-  for(let i=0;i<Math.min(...pair);i++){
-    if(!board.isConnected)return;
-    markPair(rows[0].fish[i],rows[1].fish[i]);
-    FX.move();
-    await wait(500);
-  }
-  if(!board.isConnected)return;
-  rows.forEach(({fish})=>fish.slice(Math.min(...pair)).forEach(cell=>cell.classList.add('leftover')));
-  await wait(1900);
-  if(!board.isConnected)return;
-  busy=false;
-  ask();
-  hint=()=>showHintElement(equalChoice??board);
-  gestureHint(board,()=>!busy&&(equalChoice||{target:board,mode:'choose',points:[...board.querySelectorAll('.comparison-choice')]}),{tutorial:'compare-answer-'+round});
-
+  label.textContent=L10.tr('Your turn');
+  prompt('Your turn. Tap one animal in each group to make a pair.');
+  gestureHint(board,()=>{
+    if(busy||!remaining)return null;
+    const points=selected?available(1-selected.index).slice(0,1):[available(0)[0],available(1)[0]];
+    return {target:board,points};
+  },{tutorial:'make-animal-pairs',highlight:false});
 }
+
 async function success(b,ns,line){busy=true;let t=run;FX.good(b,true);await wait(350);if(t!==run)return;let r=document.createElement('div');r.className='reward';ns.forEach((n,i)=>{if(i){let s=document.createElement('strong');s.textContent=ns[0]===n?'=':ns[0]>n?'>':'<';r.append(s)}let im=document.createElement('img');im.src=char(n);im.alt=names[n];r.append(im)});document.body.append(r);
   [...r.querySelectorAll('img')].forEach((friend,index)=>CharacterMotion.pop(friend,index*95));
-  await Promise.all([prompt(line),wait(1700)]);r.remove();if(t===run){round++;question()}}$('skip').onclick=start;$('home').onclick=()=>{stopSpeech();location.href='../index.html?map=1'};$('sound').textContent=muted?'🔇':'🔊';$('sound').onclick=()=>{muted=!muted;Journey.set('muted',muted);$('sound').textContent=muted?'🔇':'🔊';if(muted)stopSpeech()};$('hintButton').onclick=()=>{if(story||busy)return;if(round<4&&deck[round]?.all){hint();return}if(round<4){hint();return}speak('Match one animal in each group.');hint()};opening();
-</script></body></html>
+  await Promise.all([prompt(line),wait(2750)]);r.remove();if(t===run){round++;question()}}$('skip').onclick=start;$('home').onclick=()=>{stopSpeech();location.href='../index.html?map=1'};$('sound').textContent=muted?'🔇':'🔊';$('sound').onclick=()=>{muted=!muted;Journey.set('muted',muted);$('sound').textContent=muted?'🔇':'🔊';if(muted)stopSpeech()};$('hintButton').onclick=()=>{if(!story&&!busy)replayGestureHint()};opening();</script></body></html>

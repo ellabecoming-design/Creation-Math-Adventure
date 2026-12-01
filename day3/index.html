@@ -31,29 +31,27 @@
 .sortBars i:nth-child(2){height:62%}
 .sortBars i:nth-child(3){height:93%}
 
-.direct-plant-compare{display:flex;align-items:stretch;width:min(86%,730px);height:86%;gap:12px;background:#fff8de;border-radius:22px;padding:14px}
-.direct-plant-choice{flex:1;display:grid;grid-template-rows:minmax(0,1fr);place-items:end center;min-width:0;border:0;border-bottom:5px solid #795430;border-radius:12px;background:#e9f6de;touch-action:manipulation}
-.direct-plant-choice img{width:100%;max-width:170px;object-fit:fill;pointer-events:none}
-.ruler-build{min-width:48px;align-items:center;touch-action:manipulation}
-.ruler-build i:not(.placed){background:#fff8;border:2px dashed #8e693d}
-#field .choices[hidden]{display:none}
-
-.direct-plant-compare{height:98%;align-items:stretch}
-.direct-plant-choice{position:relative;display:flex;align-items:flex-end;justify-content:center;gap:8px;padding:8px 12px 27px;overflow:visible}
-.plant-scale{height:100%;width:65%;display:flex;align-items:flex-end;justify-content:center;pointer-events:none}
-.direct-plant-choice .plant-scale img{width:100%;max-width:100%;max-height:100%;object-fit:contain;object-position:center bottom}
-.direct-plant-choice .ruler{min-width:35px;width:var(--plant-unit);align-items:stretch;pointer-events:none}
-.direct-plant-choice .ruler i{width:100%;height:var(--plant-unit);flex-shrink:0;font:700 clamp(10px,2.2vh,19px)/1 system-ui;display:grid;place-items:center;color:#183958;font-style:normal}
-.direct-plant-choice .ruler i.placed{pointer-events:auto;background:#ffe29b;border-color:#b37d36}
-.sort-height{position:absolute;z-index:4;bottom:7px;right:8px;font-size:clamp(16px,3.3vh,34px);line-height:1;padding:.2em .36em;background:#fffdf1;border-radius:8px;color:#184369}
-.plant-result{position:absolute;bottom:1px;left:50%;transform:translateX(-50%);line-height:1;color:#183958}
+ .direct-plant-compare{display:flex;align-items:stretch;width:min(92%,900px);height:98%;gap:clamp(6px,1.4vw,16px);background:#fff8de;border-radius:22px;padding:clamp(6px,1.3vw,14px)}
+.direct-plant-choice{flex:1;display:flex;align-items:flex-end;justify-content:center;gap:8px;min-width:0;position:relative;border:0;border-bottom:4px solid #795430;border-radius:12px;background:#e9f6de;touch-action:manipulation;padding:6px 8px 27px}
+.plant-scale{height:100%;min-width:0;flex:1;position:relative;pointer-events:none}
+.plant-scale img{position:absolute;left:50%;bottom:0;transform:translateX(-50%);max-width:none;max-height:none;pointer-events:none}
+.direct-plant-choice .ruler{display:flex;flex-direction:column-reverse;min-width:23px;width:var(--plant-unit);align-items:stretch;pointer-events:none;visibility:hidden}
+.measuring-plants .ruler{visibility:visible}
+.direct-plant-choice .ruler i{box-sizing:border-box;width:100%;height:var(--plant-unit);flex-shrink:0;font:800 clamp(10px,2.2vh,19px)/1 system-ui;display:grid;place-items:center;font-style:normal;background:#ffffff75;border:1px dashed #897254;border-radius:4px}
+.direct-plant-choice .ruler i.placed{pointer-events:auto;background:var(--block-color);border:2px solid var(--block-edge);color:var(--block-text)}
+.plant-result{position:absolute;bottom:2px;left:50%;transform:translateX(-50%);line-height:1;background:#fffff0;border-radius:5px;padding:1px 5px;color:#183958}
+.plant-result:empty{display:none}
 </style><link rel="stylesheet" href="../game-controls.css"><script src="../game-controls.js"></script><script src="../game-audio.js"></script><script src="../localize.js"></script><script src="../speech.js"></script><script src="../celebrate.js"></script><script src="../journey.js"></script><script src="../prompt-visuals.js"></script><script src="../gesture-hint.js"></script><script src="../trace-number.js"></script><script src="../character-motion.js"></script><script>
 const $=id=>document.getElementById(id),f=$('field');let muted=Journey.get('muted',false),run=0,round=0,busy=false,story=false,hint=null;const names=['Zero','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten'];const char=n=>'../characters/'+String(n).padStart(2,'0')+'.png';const wait=ms=>new Promise(r=>setTimeout(r,ms));for(let i=1;i<=4;i++){let d=document.createElement('div');d.className='land';d.style.backgroundImage=`url(assets/land${i}.webp)`;$('layers').append(d)}function landscape(n){[...$('layers').children].forEach((e,i)=>e.style.opacity=i+1<=n?1:0)}function prompt(t,voice=true){setVisualPrompt($('prompt'),t,3);if(voice)return speak(t)}function opening(){run++;stopSpeech();landscape(0);$('seaReveal').className='active';$('landFocus').className='';f.innerHTML='';setVisualPrompt($('prompt'),'',3);Journey.progress(0,5);let e=document.createElement('div');e.id='cinematic';e.className='cin3';e.innerHTML=`<div class="oldWorld"></div><div class="newWorld"></div><div class="goldLight"></div><img class="traveler" src="${char(3)}"><div class="cinTitle">DAY 3<br><span>Land and Plants</span></div><button class="skipScene" aria-label="Skip">➜</button>`;document.body.append(e);let done=false;const next=()=>{if(done)return;done=true;clearTimeout(timer);traceDayNumber(3,()=>{e.remove();tell()},e)};let timer=setTimeout(next,6200);e.querySelector('button').onclick=next}async function tell(){let t=++run;story=true;$('skip').hidden=false;let sea=$('seaReveal'),focus=$('landFocus');sea.className='active';landscape(0);const lines=[['On the third day...',0],['God gathered the waters together.',0],['Look! Dry land appeared!',0],['God called the dry ground land.',0],['And He called the waters seas.',0],['God made plants grow.',1],['Look! Grass, flowers, and trees!',3],['God saw that it was good. This was the third day.',4],['Look! Here comes Three! Let’s see how tall the plants can grow!',4]];for(let i=0;i<lines.length;i++){if(t!==run)return;let [line,n]=lines[i];landscape(n);if(i===1){sea.className='active retreat';GameAudio.cue('water')}if(i===2)sea.className='finished';if(i===3)focus.className='landOn';if(i===4)focus.className='seaOn';if(i===5){focus.className='';GameAudio.cue('sprout')}if(i===8)f.innerHTML=`<img class="storyHero grow" src="${char(3)}">`;await Promise.all([prompt(line),wait(i===1?3200:i===2?1800:1500)])}if(t===run){$('world').classList.add('gameBridge');await wait(650);if(t===run)start();setTimeout(()=>$('world').classList.remove('gameBridge'),900)}}function start(){GameAudio.stopCue();run++;stopSpeech();story=false;$('seaReveal').className='off';$('landFocus').className='';$('skip').hidden=true;round=0;targets=plantQuestions(3);landscape(0);question()}$('skip').onclick=start;let targets=[];
 function plantQuestions(count,sorting=false){
   const level=GameSettings.get('difficulty','normal');
   const range=level==='easy'?[1,4]:level==='hard'?(sorting?[1,8]:[5,10]):[2,6];
   return randomNumbers(...range,count);
-}const blockColors={1:["#ed292f","#a81920"],2:["#ff941f","#bd590d"],3:["#ffdc24","#b58a08"],4:["#65c832","#38851a"],5:["#35c5e5","#1789a5"],6:["#5930ad","#382078"],8:["#e832b5","#a31c7e"],9:["#999999","#626262"],10:["#ffffff","#ed292f"]};function rulerBlocks(n){const rainbow=["#ed292f","#ff941f","#ffdc24","#65c832","#35c5e5","#5930ad","#a45bc9"];return Array.from({length:n},(_,i)=>{const [c,e]=n===7?[rainbow[i],"#ffffff"]:blockColors[n];return `<i style="--block-color:${c};--block-edge:${e}"></i>`}).join("")}function question(){busy=false;hint=null;f.innerHTML='';if(round>=5){landscape(4);Journey.complete(3,opening,()=>location.href="../day4/index.html");return}if(round<3){prompt('Touch the seed!');let b=document.createElement('button');b.className='seed';b.innerHTML='<img src="assets/seed.png" alt="Seed">';f.append(b);hint=b;gestureHint(b,()=>!busy&&b,{tutorial:'plant-seed'});b.onclick=()=>comparePlants(targets[round])}else order()}function comparePlants(n){
+}const blockColors={1:["#ed292f","#a81920"],2:["#ff941f","#bd590d"],3:["#ffdc24","#b58a08"],4:["#65c832","#38851a"],5:["#35c5e5","#1789a5"],6:["#5930ad","#382078"],8:["#e832b5","#a31c7e"],9:["#999999","#626262"],10:["#ffffff","#ed292f"]};function rulerBlocks(n){return Array.from({length:n},(_,i)=>{
+  const [color,edge]=i===6?['#a45bc9','#593473']:blockColors[i+1];
+  const ink=[0,5,6,7].includes(i)?'#fff':'#152c45';
+  return `<i style="--block-color:${color};--block-edge:${edge};--block-text:${ink}"></i>`;
+}).join('')}function question(){busy=false;hint=null;f.innerHTML='';if(round>=5){landscape(4);Journey.complete(3,opening,()=>location.href="../day4/index.html");return}if(round<3){prompt('Touch the seed!');let b=document.createElement('button');b.className='seed';b.innerHTML='<img src="assets/seed.png" alt="Seed">';f.append(b);hint=b;gestureHint(b,()=>!busy&&b,{tutorial:'plant-seed'});b.onclick=()=>comparePlants(targets[round])}else order()}function comparePlants(n){
   f.replaceChildren();
   // Keep the same specimens and scale through comparison and measuring.
   const smaller=Math.max(1,n-2);
@@ -62,13 +60,16 @@ function plantQuestions(count,sorting=false){
   const asset=['sprout','flower','tree'][round];
   const board=document.createElement('div');
   board.className='direct-plant-compare';
-  board.style.setProperty('--plant-unit',`min(${70/larger}cqh,6vw)`);
+  // Scale both specimens from the same unit and preserve the artwork's aspect ratio.
+  const ratios={sprout:1.00000,flower:1.16599,tree:0.85859};
+  const ratio=ratios[asset];
+  board.style.setProperty('--plant-unit',`min(${67/larger}cqh,${24/(larger*ratio+1)}vw,${325/(larger*ratio+1)}px)`);
   const specimens=sizes.map((size,index)=>{
     const panel=document.createElement('button');
     panel.type='button';
     panel.className='direct-plant-choice';
     panel.setAttribute('aria-label',L10.tr('Plant')+' '+(index+1));
-    panel.innerHTML=`<span class="plant-scale"><img src="assets/${asset}.png" alt="" style="height:calc(var(--plant-unit)*${size})"></span><span class="ruler ruler-build">${rulerBlocks(size)}</span><strong class="plant-result" data-read-number="${size}"></strong>`;
+    panel.innerHTML=`<span class="plant-scale"><img src="assets/${asset}.png" alt="" style="height:calc(var(--plant-unit)*${size});width:calc(var(--plant-unit)*${size*ratio})"></span><span class="ruler ruler-build">${rulerBlocks(size)}</span><strong class="plant-result" data-read-number="${size}"></strong>`;
     const units=[...panel.querySelector('.ruler').children];
     
     board.append(panel);
@@ -102,7 +103,7 @@ function plantQuestions(count,sorting=false){
       reading=reading.then(()=>board.isConnected?speak(names[position]):null);
       if(position===size)panel.querySelector('.plant-result').textContent=size;
       if(!allBuilt){
-        if(position===size&&specimens.every(plant=>plant===item||plant.built===0))demonstrateMeasuring();
+        if(position===size)demonstrateMeasuring(false);
         return;
       }
       await reading;
@@ -110,10 +111,14 @@ function plantQuestions(count,sorting=false){
       await success(board,`${names[larger]} blocks tall!`);
     };
   }
-  function demonstrateMeasuring(){
-    gestureHint(board,()=>!busy&&{target:specimens.find(plant=>plant.built<plant.size)?.panel,mode:'tap'},{tutorial:'measure-plants'});
+  function demonstrateMeasuring(initial=true){
+    gestureHint(board,()=>{
+      if(busy)return null;
+      const plant=specimens.find(plant=>plant.built<plant.size);
+      return plant&&{target:plant.units[plant.built],mode:'tap'};
+    },{tutorial:'measure-plants',initial});
   }
-  gestureHint(board,()=>!busy&&{target:board,mode:'choose'},{tutorial:'compare-two-plants'});
+  gestureHint(board,()=>!busy&&{target:board,mode:'choose',points:specimens.map(plant=>plant.panel)},{tutorial:'compare-two-plants'});
 }
 function sortDirection(descending){
   const guide=document.createElement('div');
@@ -132,11 +137,6 @@ slots[index]=slot;
 selected=null;
 b.classList.remove('sortSelected');
 slot.append(b);
-const heightLabel=document.createElement('strong');
-heightLabel.className='sort-height';
-heightLabel.dataset.readNumber=n;
-heightLabel.textContent=n;
-slot.append(heightLabel);
 CharacterMotion.pop(b.querySelector('img'));slot.classList.add('filled');b.disabled=true;b.style.opacity='1';b.style.cursor='default';b.setAttribute('aria-label','Placed plant');if(!remaining.length){success(slot,descending?'Tallest to shortest! Great job!':'Shortest to tallest! Great job!')}else{FX.good(slot);hint=buttons.get(nextValue());prompt('Put another plant in its place!',false);guideSort()}}for(let n of values){let cell=document.createElement('div');cell.className='sortCell';source.append(cell);let b=document.createElement('button');b.className='sortPlant';b.innerHTML=`<img src="assets/${round===3?'flower':'tree'}.png" alt="Plant" style="height:${n/max*86}%">`;cell.append(b);buttons.set(n,b);let drag=null; b.onpointerdown=e=>{if(b.disabled||busy)return;b.setPointerCapture(e.pointerId);drag={x:e.clientX,y:e.clientY,ghost:null}};b.onpointermove=e=>{if(!drag)return;if(!drag.ghost&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>12){let img=b.querySelector('img'),r=img.getBoundingClientRect();drag.ghost=img.cloneNode();drag.ghost.className='sortGhost';drag.ghost.style.width=r.width+'px';drag.ghost.style.height=r.height+'px';document.body.append(drag.ghost)}if(drag.ghost){drag.ghost.style.left=e.clientX+'px';drag.ghost.style.top=e.clientY+'px'}};b.onpointerup=e=>{if(!drag)return;let g=drag.ghost;drag=null;if(g){g.remove();let i=slots.findIndex(slot=>{let r=slot.getBoundingClientRect();return e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top-15&&e.clientY<=r.bottom+15});if(i>=0)place(n,b,i);else FX.bad(b)}};b.onpointercancel=()=>{drag?.ghost?.remove();drag=null};b.onclick=()=>{
   if(busy||b.disabled)return;
   selected?.button.classList.remove('sortSelected');
@@ -149,7 +149,7 @@ function guideSort(){gestureHint(board,()=>{
   if(busy)return null;
   if(selected)return {target:dest,mode:'choose'};
   return {target:source,destination:dest};
-},{tutorial:'order-plants',glow:()=>selected?dest:source})}}
+},{tutorial:'order-plants',initial:remaining.length===values.length})}}
 function plantFinale(currentRun){
   const plants=[...f.querySelectorAll('.destination .filled .sortPlant img')];
   if(matchMedia('(prefers-reduced-motion: reduce)').matches)return Promise.resolve();
@@ -175,8 +175,7 @@ async function success(button,line){
   Journey.progress(round,5);
   landscape(Math.min(4,round));
   const finale=round===5?plantFinale(currentRun):Promise.resolve();
-  await Promise.all([prompt(line),wait(1350),finale]);
+  await Promise.all([prompt(line),wait(2500),finale]);
   if(currentRun===run)question();
 }
-$('home').onclick=()=>{stopSpeech();location.href='../index.html?map=1'};$('sound').textContent=muted?'🔇':'🔊';$('sound').onclick=()=>{muted=!muted;Journey.set('muted',muted);$('sound').textContent=muted?'🔇':'🔊';if(muted)stopSpeech()};$('hintButton').onclick=()=>{if(story||busy)return;speak(round<3?'Count the blocks from bottom to top.':'Look at the heights of all the plants.');showHint('.ruler,.sortGuide,.seed')};opening();
-</script></html>
+$('home').onclick=()=>{stopSpeech();location.href='../index.html?map=1'};$('sound').textContent=muted?'🔇':'🔊';$('sound').onclick=()=>{muted=!muted;Journey.set('muted',muted);$('sound').textContent=muted?'🔇':'🔊';if(muted)stopSpeech()};$('hintButton').onclick=()=>{if(!story&&!busy)replayGestureHint()};opening();</script></html>

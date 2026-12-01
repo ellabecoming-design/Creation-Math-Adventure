@@ -7,10 +7,10 @@
 
 .options[hidden]{display:none}
 .board.pattern.pattern-solved{gap:clamp(5px,1.1vw,16px)}
-.board.pattern.pattern-solved .patternGroup{margin:0;padding:clamp(3px,.8vw,10px);border:2px solid #f8c958;border-radius:16px;background:#fff4cc;animation:pattern-unit .58s ease both;animation-delay:var(--group-delay)}
+.board.pattern.pattern-solved .patternGroup{margin:0;padding:clamp(3px,.8vw,10px);border:2px solid #f8c958;border-radius:16px;background:var(--pattern-fill);border-color:var(--pattern-edge);animation:pattern-unit .72s ease both;animation-delay:var(--group-delay)}
 .board.pattern.pattern-solved .patternGroup::after{content:none}
 .board.pattern.pattern-solved .tile{opacity:1}
-@keyframes pattern-unit{0%{background:#ffffffb0}45%{translate:0 -5px;background:#ffe18a}100%{translate:0 0;background:#fff4cc}}
+@keyframes pattern-unit{0%,100%{transform:none}46%{transform:translateY(-6px) scale(1.08)}}
 @media(prefers-reduced-motion:reduce){.board.pattern.pattern-solved .patternGroup{animation:none}}
 </style></head><body><div id="world"><div class="scene" id="day" style="background-image:url(assets/day.webp)"></div><div class="scene" id="sunset" style="background-image:url(assets/sunset.webp)"></div><div class="scene" id="night" style="background-image:url(assets/night.webp)"></div><div id="skyFocus"></div><div id="stageTitle">DAY 4 · SUN, MOON AND STARS</div><header><button id="home">⌂</button><button id="sound">🔊</button><button id="hintButton">?</button><div id="progress"></div></header><div id="prompt"></div><div id="field"></div><button id="skip" hidden aria-label="Skip">➜</button></div><style>
 #field:has(.color-stack){gap:3vh}
@@ -29,8 +29,9 @@
 .paint-count .color-stack{--paint-size:min(9vh,15vw)}
 .check-paint{background:#ddf6d9;border-color:#92bb7d}
 .check-paint:disabled{opacity:.42}
-.patternGroup[data-band="0"]{background:#e5f4ff;border:2px solid #68a2c7;border-radius:14px;padding:4px}
-.patternGroup[data-band="1"]{background:#fff2d5;border:2px solid #cc9042;border-radius:14px;padding:4px}
+.board.pattern .patternGroup{border:2px solid transparent;border-radius:14px;padding:4px}
+.patternGroup[data-band="0"]{--pattern-fill:#e5f4ff;--pattern-edge:#68a2c7}
+.patternGroup[data-band="1"]{--pattern-fill:#fff2d5;--pattern-edge:#cc9042}
 </style><link rel="stylesheet" href="../game-controls.css"><script src="../game-controls.js"></script><script src="../game-audio.js"></script><script src="../localize.js"></script><script src="../speech.js"></script><script src="../celebrate.js"></script><script src="../journey.js"></script><script src="../paint.js"></script><script src="../prompt-visuals.js"></script><script src="../gesture-hint.js"></script><script src="../trace-number.js"></script><script src="../character-motion.js"></script><script>
 const $=id=>document.getElementById(id),f=$('field'),wait=ms=>new Promise(r=>setTimeout(r,ms)),names=['Zero','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten'],char=n=>`../characters/${String(n).padStart(2,'0')}.png`;let muted=Journey.get('muted',false),run=0,round=0,busy=false,hint=null,story=false;const total=9;function scene(n){['day','sunset','night'].forEach((x,i)=>$(x).classList.toggle('on',i===n))}function prompt(t){setVisualPrompt($('prompt'),t,4);return speak(t)}function opening(){run++;stopSpeech();scene(-1);f.replaceChildren();setVisualPrompt($('prompt'),'',4);Journey.progress(0,total);let e=document.createElement('div');e.id='cinematic';e.className='cin4';e.innerHTML=`<div class="oldWorld"></div><div class="newWorld"></div><div class="goldLight"></div><img class="traveler" src="${char(4)}"><div class="cinTitle">DAY 4<br><span>Sun, Moon and Stars</span></div><button class="skipScene" aria-label="Skip">➜</button>`;document.body.append(e);let done=false;function next(){if(done)return;done=true;clearTimeout(timer);traceDayNumber(4,()=>{e.remove();tell()},e)}let timer=setTimeout(next,6200);e.querySelector('button').onclick=next}
 async function tell(){let t=++run;story=true;$('skip').hidden=false;const lines=[['On the fourth day, God made lights in the sky.',-1],['God made the sun to shine during the day.',0,'sun'],['The sun went down.',1],['God made the moon to shine at night.',2,'moon'],['He made the stars, too!',2,'star'],['The lights help us know the days, seasons, and years.',0],['God saw that it was good. This was the fourth day.',2],['Look! Here comes Four! What comes next?',2,'hero']];for(let [line,n,obj] of lines){if(t!==run)return;scene(n);f.replaceChildren();if(obj==='sun')GameAudio.cue('light');if(obj==='moon'||obj==='star')GameAudio.cue('stars');let focus=$('skyFocus');focus.classList.toggle('active',['sun','moon','star'].includes(obj));focus.classList.toggle('stars',obj==='star');focus.style.setProperty('--x',obj==='moon'?'65%':'50%');focus.style.setProperty('--y',obj==='moon'?'16%':'3%');if(obj==='hero'){let im=document.createElement('img');im.className='hero';im.src=char(4);f.append(im)}await Promise.all([prompt(line),wait(2200)])}if(t===run)start()}
@@ -46,8 +47,8 @@ function start(){GameAudio.stopCue();$('skyFocus').classList.remove('active','st
 }scene(round<2?0:round<5?1:2);let board=document.createElement('div'),opts=document.createElement('div');board.className='board';opts.className='options';f.append(board,opts);if(round<5){board.classList.add('pattern');opts.classList.add('pattern');prompt('Complete the pattern!');let {p,holes,unitLength}=patterns[round],remaining=new Set(holes),slots=[],mistakes=0;function patternMistake(b){FX.bad(b);mistakes=Math.min(3,mistakes+1);board.dataset.hintLevel=mistakes}function refresh(){const i=remaining.values().next().value;slots.forEach((slot,j)=>slot.classList.toggle('selectedHole',i===j))}function place(i,n,b){if(busy||i!==remaining.values().next().value)return;if(p[i]!==n){patternMistake(b);return}let slot=slots[i];slot.innerHTML=icon(n);slot.classList.remove('missing','selectedHole');slot.disabled=true;remaining.delete(i);if(!remaining.size){
   opts.hidden=true;
   board.classList.add('pattern-solved');
-  [...board.children].forEach((group,index)=>group.style.setProperty('--group-delay',index*260+'ms'));
-  success(board,'Look! The same group repeats.',null,3200);
+  [...board.children].forEach((group,index)=>group.style.setProperty('--group-delay',600+index*1150+'ms'));
+  success(board,'Look! The same group repeats.',null,1900+board.children.length*1150);
   return;
 }FX.good(slot);refresh()}p.forEach((n,i)=>{let slot=tile(holes.includes(i)?'?':icon(n),holes.includes(i));slots.push(slot);if(i%unitLength===0){let group=document.createElement("div");group.className="patternGroup";group.dataset.band=String(Math.floor(i/unitLength)%2);board.append(group)}board.lastElementChild.append(slot);if(holes.includes(i)){slot.classList.add('missing');slot.setAttribute('aria-label','Empty space '+(i+1));slot.onclick=()=>{if(busy)return;if(i!==remaining.values().next().value)showHint('.selectedHole');else{showHint('.options .tile');speak('Look for the part that repeats.')}}}});for(let n of shuffle(['sun','moon','star'])){let b=tile(icon(n),true);opts.append(b);b.onclick=()=>{if(busy)return;let i=remaining.values().next().value;if(i===undefined){patternMistake(b);return}place(i,n,b)}}refresh();
 gestureHint(board,()=>!busy&&{target:opts,points:[...opts.querySelectorAll('button')]},{tutorial:'fill-pattern',glow:()=>board.querySelector('.selectedHole')});
@@ -126,7 +127,7 @@ gestureHint(board,()=>!busy&&{target:opts,points:[...opts.querySelectorAll('butt
 
 
 
-async function success(slot,line,number,hold=1400){
+async function success(slot,line,number,hold=2400){
   busy=true;
   const currentRun=run;
   FX.good(slot);
@@ -148,5 +149,4 @@ async function success(slot,line,number,hold=1400){
   }
   if(currentRun===run)question();
 }
-$('home').onclick=()=>{stopSpeech();location.href='../index.html?map=1'};$('sound').textContent=muted?'🔇':'🔊';$('sound').onclick=()=>{muted=!muted;Journey.set('muted',muted);$('sound').textContent=muted?'🔇':'🔊';if(muted)stopSpeech()};$('hintButton').onclick=()=>{if(story||busy)return;speak(round<5?'Look for the part that repeats.':'What number is missing? Color that many blocks.');let b=f.querySelector('.pattern');if(b)b.dataset.hintLevel=Math.min(3,+(b.dataset.hintLevel||0)+1)};opening();
-</script></body></html>
+$('home').onclick=()=>{stopSpeech();location.href='../index.html?map=1'};$('sound').textContent=muted?'🔇':'🔊';$('sound').onclick=()=>{muted=!muted;Journey.set('muted',muted);$('sound').textContent=muted?'🔇':'🔊';if(muted)stopSpeech()};$('hintButton').onclick=()=>{if(!story&&!busy)replayGestureHint()};opening();</script></body></html>
